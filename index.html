@@ -1,0 +1,3818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitLife — Elevate Your Wellness</title>
+
+  <!-- Google Fonts: Clash Display + DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & RESET
+       Aesthetic: Bold organic-luxury. Deep forest green base,
+       warm bone accents, electric lime highlights.
+       Think: premium health brand meets editorial magazine.
+    ============================================================ */
+    :root {
+      --green-900: #0d1f12;
+      --green-800: #122a18;
+      --green-700: #1a3d23;
+      --green-600: #23522f;
+      --green-500: #2f6e3f;
+      --green-400: #3d8a51;
+      --green-300: #5aab6b;
+      --green-200: #8fcf9b;
+      --green-100: #c4e8cc;
+      --green-50:  #edf7ef;
+
+      --lime: #b5f25e;
+      --lime-dark: #8ecf3a;
+      --lime-glow: rgba(181, 242, 94, 0.18);
+
+      --bone: #f5f0e8;
+      --bone-dark: #e8e2d6;
+      --warm-white: #fdfcfa;
+      --dark-text: #0d1f12;
+      --muted: #5a6b5e;
+      --muted-light: #8fa495;
+
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.12);
+
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 40px;
+
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+
+      --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-fast: 0.18s ease;
+
+      --shadow-card: 0 4px 32px rgba(13, 31, 18, 0.18);
+      --shadow-lime: 0 0 40px rgba(181, 242, 94, 0.22);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--green-900);
+      color: var(--bone);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ---- Scrollbar ---- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--green-900); }
+    ::-webkit-scrollbar-thumb { background: var(--green-500); border-radius: 99px; }
+
+    /* ---- Selection ---- */
+    ::selection { background: var(--lime); color: var(--green-900); }
+
+    /* ============================================================
+       LOADER
+    ============================================================ */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--green-900);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1.5rem;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #loader.hidden { opacity: 0; visibility: hidden; }
+
+    .loader-logo {
+      font-family: var(--font-display);
+      font-size: 2.5rem; font-weight: 800;
+      color: var(--bone);
+      letter-spacing: -0.02em;
+    }
+
+    .loader-logo span { color: var(--lime); }
+
+    .loader-bar {
+      width: 220px; height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px; overflow: hidden;
+    }
+
+    .loader-fill {
+      height: 100%; background: var(--lime);
+      border-radius: 99px; width: 0;
+      animation: loaderFill 1.8s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+
+    @keyframes loaderFill { to { width: 100%; } }
+
+    /* ============================================================
+       CURSOR FOLLOWER
+    ============================================================ */
+    .cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--lime);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+    }
+
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(181, 242, 94, 0.45);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9997;
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease, top 0.12s ease, width 0.3s, height 0.3s, border-color 0.3s;
+    }
+
+    .cursor-ring.expanded {
+      width: 60px; height: 60px;
+      border-color: var(--lime);
+    }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 900;
+      padding: 1.25rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background var(--transition), backdrop-filter var(--transition),
+                  padding var(--transition), border-bottom var(--transition);
+    }
+
+    nav.scrolled {
+      background: rgba(13, 31, 18, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 0.9rem 2rem;
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.45rem; font-weight: 800;
+      color: var(--bone);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-logo span { color: var(--lime); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 2.2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--bone-dark);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      position: relative;
+      transition: color var(--transition-fast);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1.5px;
+      background: var(--lime);
+      transition: width var(--transition);
+    }
+
+    .nav-links a:hover { color: var(--lime); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--lime);
+      color: var(--green-900) !important;
+      padding: 0.55rem 1.4rem !important;
+      border-radius: var(--radius-sm) !important;
+      font-weight: 600 !important;
+      transition: background var(--transition-fast), box-shadow var(--transition-fast) !important;
+    }
+
+    .nav-cta:hover {
+      background: #cbff73 !important;
+      box-shadow: var(--shadow-lime) !important;
+    }
+
+    .nav-cta::after { display: none !important; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 4px;
+    }
+
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--bone);
+      border-radius: 99px;
+      transition: transform var(--transition), opacity var(--transition);
+    }
+
+    .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile nav */
+    .mobile-menu {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 800;
+      background: rgba(13, 31, 18, 0.97);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2rem;
+      transform: translateY(-100%);
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .mobile-menu.open { transform: translateY(0); }
+
+    .mobile-menu a {
+      font-family: var(--font-display);
+      font-size: 2.2rem; font-weight: 700;
+      color: var(--bone);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    .mobile-menu a:hover { color: var(--lime); }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      padding: 8rem 2rem 4rem;
+    }
+
+    /* Decorative blobs */
+    .hero-blob {
+      position: absolute; border-radius: 50%;
+      filter: blur(90px); pointer-events: none;
+    }
+
+    .hero-blob-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(47, 110, 63, 0.6), transparent 70%);
+      top: -100px; right: -150px;
+      animation: blobFloat 8s ease-in-out infinite;
+    }
+
+    .hero-blob-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(181, 242, 94, 0.12), transparent 70%);
+      bottom: 50px; left: -80px;
+      animation: blobFloat 10s ease-in-out infinite reverse;
+    }
+
+    .hero-blob-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(61, 138, 81, 0.3), transparent 70%);
+      top: 40%; left: 40%;
+      animation: blobFloat 12s ease-in-out infinite 2s;
+    }
+
+    @keyframes blobFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(20px, -30px) scale(1.05); }
+      66% { transform: translate(-15px, 20px) scale(0.97); }
+    }
+
+    /* Grid bg lines */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+      position: relative; z-index: 2;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(181, 242, 94, 0.12);
+      border: 1px solid rgba(181, 242, 94, 0.3);
+      color: var(--lime);
+      font-size: 0.8rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.45rem 1rem;
+      border-radius: 99px;
+      margin-bottom: 1.5rem;
+      animation: fadeSlideUp 0.7s ease both;
+    }
+
+    .hero-badge i { font-size: 0.75rem; }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--bone);
+      margin-bottom: 1.25rem;
+      animation: fadeSlideUp 0.7s ease 0.15s both;
+    }
+
+    .hero-title .accent {
+      color: var(--lime);
+      display: inline-block;
+      position: relative;
+    }
+
+    .hero-title .accent::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 3px; background: var(--lime);
+      border-radius: 99px;
+      transform: scaleX(0); transform-origin: left;
+      animation: lineReveal 0.6s ease 0.9s both;
+    }
+
+    @keyframes lineReveal { to { transform: scaleX(1); } }
+
+    .hero-subtitle {
+      font-size: 1.1rem; color: var(--muted-light);
+      line-height: 1.7; max-width: 480px;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+      animation: fadeSlideUp 0.7s ease 0.3s both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeSlideUp 0.7s ease 0.45s both;
+    }
+
+    /* Stats row */
+    .hero-stats {
+      display: flex; gap: 2rem; margin-top: 3rem;
+      animation: fadeSlideUp 0.7s ease 0.6s both;
+    }
+
+    .hero-stat { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .hero-stat-num {
+      font-family: var(--font-display);
+      font-size: 1.8rem; font-weight: 800;
+      color: var(--lime);
+      line-height: 1;
+    }
+
+    .hero-stat-label {
+      font-size: 0.78rem; color: var(--muted-light);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+
+    /* Hero visual: floating dashboard card */
+    .hero-visual {
+      position: relative;
+      animation: fadeSlideUp 0.7s ease 0.3s both;
+    }
+
+    .hero-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-card);
+      animation: heroCardFloat 5s ease-in-out infinite;
+    }
+
+    @keyframes heroCardFloat {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-16px) rotate(-1deg); }
+    }
+
+    .hero-card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-card-title {
+      font-family: var(--font-display);
+      font-size: 0.85rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted-light);
+    }
+
+    .hero-card-dot {
+      width: 8px; height: 8px;
+      background: var(--lime); border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(181,242,94,0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(181,242,94,0); }
+    }
+
+    /* Ring chart */
+    .ring-wrap {
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .ring-svg { flex-shrink: 0; }
+
+    .ring-info h3 {
+      font-family: var(--font-display);
+      font-size: 2.2rem; font-weight: 800;
+      color: var(--lime); line-height: 1;
+    }
+
+    .ring-info p {
+      font-size: 0.85rem; color: var(--muted-light); margin-top: 0.2rem;
+    }
+
+    /* Mini stats in card */
+    .mini-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+
+    .mini-stat {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--bone);
+    }
+
+    .mini-stat-lbl {
+      font-size: 0.7rem; color: var(--muted-light);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin-top: 0.15rem;
+    }
+
+    /* Floating badge cards */
+    .float-badge {
+      position: absolute;
+      background: rgba(13,31,18,0.88);
+      border: 1px solid rgba(181,242,94,0.25);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.82rem; font-weight: 600; color: var(--bone);
+      box-shadow: var(--shadow-card);
+    }
+
+    .float-badge i { color: var(--lime); font-size: 1rem; }
+
+    .float-badge-1 { top: -24px; left: -28px; animation: badgeFloat 4s ease-in-out infinite; }
+    .float-badge-2 { bottom: -20px; right: -20px; animation: badgeFloat 4.5s ease-in-out infinite 0.8s; }
+
+    @keyframes badgeFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.92rem; font-weight: 600;
+      cursor: pointer; border: none;
+      text-decoration: none;
+      transition: all var(--transition-fast);
+      position: relative; overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.15);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .btn:hover::before { transform: scaleX(1); }
+
+    .btn-primary {
+      background: var(--lime);
+      color: var(--green-900);
+    }
+
+    .btn-primary:hover {
+      box-shadow: var(--shadow-lime);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--bone);
+      border: 1.5px solid rgba(255,255,255,0.2);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--lime);
+      color: var(--lime);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.06);
+      color: var(--bone);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+
+    /* ============================================================
+       SECTION COMMON
+    ============================================================ */
+    section { padding: 6rem 2rem; }
+
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--lime);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-tag::before {
+      content: '';
+      display: inline-block; width: 20px; height: 2px;
+      background: var(--lime); border-radius: 99px;
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--bone);
+      margin-bottom: 1rem;
+    }
+
+    .section-heading .accent { color: var(--lime); }
+
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--muted-light);
+      max-width: 520px; line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       ABOUT SECTION
+    ============================================================ */
+    #about {
+      background: linear-gradient(180deg, var(--green-900) 0%, var(--green-800) 50%, var(--green-900) 100%);
+      position: relative; overflow: hidden;
+    }
+
+    #about::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, transparent, var(--lime), transparent);
+    }
+
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+    }
+
+    .about-image-wrap { position: relative; }
+
+    .about-img-card {
+      background: linear-gradient(135deg, var(--green-700), var(--green-600));
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      aspect-ratio: 4/5;
+      position: relative;
+      display: flex; flex-direction: column;
+      align-items: flex-end; justify-content: flex-end;
+      padding: 2rem;
+    }
+
+    /* SVG illustration inside about card */
+    .about-illustration {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0.12;
+    }
+
+    .about-img-overlay {
+      position: relative; z-index: 2;
+      background: rgba(13,31,18,0.7);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.5rem;
+      backdrop-filter: blur(12px);
+      width: 100%;
+    }
+
+    .about-img-overlay h4 {
+      font-family: var(--font-display);
+      font-size: 1.4rem; font-weight: 800;
+      color: var(--lime);
+    }
+
+    .about-img-overlay p { font-size: 0.85rem; color: var(--muted-light); margin-top: 0.2rem; }
+
+    .about-perks {
+      margin-top: 2rem;
+      display: flex; flex-direction: column; gap: 1.2rem;
+    }
+
+    .about-perk {
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+
+    .about-perk-icon {
+      width: 40px; height: 40px; flex-shrink: 0;
+      background: var(--lime-glow);
+      border: 1px solid rgba(181,242,94,0.25);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--lime); font-size: 1rem;
+    }
+
+    .about-perk h4 {
+      font-weight: 600; font-size: 0.95rem; color: var(--bone);
+      margin-bottom: 0.2rem;
+    }
+
+    .about-perk p { font-size: 0.85rem; color: var(--muted-light); }
+
+    /* Floating stat card beside about image */
+    .about-float {
+      position: absolute; top: 2rem; right: -2rem; z-index: 3;
+      background: var(--green-900);
+      border: 1px solid rgba(181,242,94,0.2);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .about-float-val {
+      font-family: var(--font-display);
+      font-size: 1.8rem; font-weight: 800; color: var(--lime);
+    }
+
+    .about-float-lbl { font-size: 0.75rem; color: var(--muted-light); margin-top: 0.1rem; }
+
+    /* ============================================================
+       FEATURES / SERVICES
+    ============================================================ */
+    #features { background: var(--green-900); }
+
+    .features-header { text-align: center; margin-bottom: 4rem; }
+    .features-header .section-sub { margin: 0 auto; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative; overflow: hidden;
+      cursor: default;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(181,242,94,0.08), transparent 70%);
+      opacity: 0; transition: opacity var(--transition);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(181,242,94,0.25);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.3), 0 0 0 1px rgba(181,242,94,0.1);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      background: rgba(181,242,94,0.1);
+      border: 1px solid rgba(181,242,94,0.2);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; color: var(--lime);
+      margin-bottom: 1.25rem;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .feature-card:hover .feature-icon {
+      background: rgba(181,242,94,0.18);
+      transform: scale(1.08);
+    }
+
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--bone); margin-bottom: 0.6rem;
+    }
+
+    .feature-card p { font-size: 0.9rem; color: var(--muted-light); line-height: 1.65; }
+
+    .feature-tag {
+      display: inline-block;
+      margin-top: 1.25rem;
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--lime);
+      background: rgba(181,242,94,0.1);
+      padding: 0.3rem 0.7rem; border-radius: 99px;
+    }
+
+    /* Large featured card */
+    .feature-card-large {
+      grid-column: span 2;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .feature-card-large .feature-visual {
+      background: linear-gradient(135deg, var(--green-700), var(--green-600));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 200px;
+    }
+
+    /* ============================================================
+       WORKOUT PLANS
+    ============================================================ */
+    #workouts { background: var(--green-800); }
+
+    .workouts-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 3rem; gap: 2rem; flex-wrap: wrap;
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex; gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      padding: 0.5rem 1.1rem;
+      border-radius: 99px;
+      font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.12);
+      background: transparent; color: var(--muted-light);
+      transition: all var(--transition-fast);
+    }
+
+    .filter-tab.active, .filter-tab:hover {
+      background: var(--lime); color: var(--green-900);
+      border-color: var(--lime);
+    }
+
+    .workout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .workout-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+    }
+
+    .workout-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .workout-thumb {
+      height: 180px;
+      background: linear-gradient(135deg, var(--green-700), var(--green-500));
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    .workout-thumb-icon {
+      font-size: 3.5rem; color: rgba(255,255,255,0.25);
+    }
+
+    .workout-difficulty {
+      position: absolute; top: 1rem; right: 1rem;
+      font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      padding: 0.3rem 0.7rem; border-radius: 99px;
+    }
+
+    .diff-beginner { background: rgba(181,242,94,0.2); color: var(--lime); }
+    .diff-intermediate { background: rgba(239,159,39,0.2); color: #efb727; }
+    .diff-advanced { background: rgba(226,75,74,0.2); color: #e24b4a; }
+
+    .workout-info { padding: 1.25rem; }
+
+    .workout-info h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--bone); margin-bottom: 0.5rem;
+    }
+
+    .workout-meta {
+      display: flex; gap: 1rem;
+      font-size: 0.8rem; color: var(--muted-light); margin-bottom: 0.75rem;
+    }
+
+    .workout-meta span { display: flex; align-items: center; gap: 0.3rem; }
+    .workout-meta i { color: var(--lime); }
+
+    .workout-info p { font-size: 0.85rem; color: var(--muted-light); line-height: 1.6; }
+
+    /* ============================================================
+       NUTRITION SECTION
+    ============================================================ */
+    #nutrition {
+      background: var(--green-900);
+      position: relative; overflow: hidden;
+    }
+
+    .nutrition-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+    }
+
+    .nutrition-tips {
+      display: flex; flex-direction: column; gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .nutrition-tip {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-left: 3px solid var(--lime);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 1.2rem 1.5rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+      transition: background var(--transition-fast), transform var(--transition);
+      cursor: default;
+    }
+
+    .nutrition-tip:hover {
+      background: rgba(181,242,94,0.05);
+      transform: translateX(4px);
+    }
+
+    .nutrition-tip i { color: var(--lime); font-size: 1.1rem; margin-top: 0.1rem; }
+
+    .nutrition-tip h4 { font-weight: 600; font-size: 0.95rem; color: var(--bone); margin-bottom: 0.2rem; }
+
+    .nutrition-tip p { font-size: 0.85rem; color: var(--muted-light); }
+
+    /* Macro tracker widget */
+    .macro-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .macro-card-title {
+      font-family: var(--font-display);
+      font-size: 0.8rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--muted-light);
+      margin-bottom: 1.5rem;
+    }
+
+    .macro-total {
+      text-align: center; margin-bottom: 1.75rem;
+    }
+
+    .macro-total-num {
+      font-family: var(--font-display);
+      font-size: 3rem; font-weight: 800; color: var(--lime); line-height: 1;
+    }
+
+    .macro-total-label { font-size: 0.82rem; color: var(--muted-light); margin-top: 0.2rem; }
+
+    .macro-bars { display: flex; flex-direction: column; gap: 1rem; }
+
+    .macro-row { display: flex; flex-direction: column; gap: 0.35rem; }
+
+    .macro-row-header { display: flex; justify-content: space-between; font-size: 0.85rem; }
+
+    .macro-row-name { font-weight: 500; color: var(--bone); }
+
+    .macro-row-val { color: var(--muted-light); font-size: 0.8rem; }
+
+    .macro-bar-track {
+      height: 6px; background: rgba(255,255,255,0.08);
+      border-radius: 99px; overflow: hidden;
+    }
+
+    .macro-bar-fill {
+      height: 100%; border-radius: 99px;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       TRAINERS SECTION
+    ============================================================ */
+    #trainers { background: var(--green-800); }
+
+    .trainers-header { text-align: center; margin-bottom: 3.5rem; }
+    .trainers-header .section-sub { margin: 0 auto; }
+
+    .trainers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .trainer-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .trainer-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(181,242,94,0.2);
+    }
+
+    .trainer-avatar {
+      height: 220px;
+      background: linear-gradient(160deg, var(--green-700), var(--green-500));
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+
+    .trainer-avatar-icon {
+      font-size: 5rem; color: rgba(255,255,255,0.18);
+    }
+
+    .trainer-specialty {
+      position: absolute; bottom: 1rem; left: 1rem;
+      background: rgba(13,31,18,0.85);
+      border: 1px solid rgba(181,242,94,0.2);
+      border-radius: 99px;
+      padding: 0.3rem 0.8rem;
+      font-size: 0.72rem; font-weight: 700;
+      color: var(--lime);
+      text-transform: uppercase; letter-spacing: 0.06em;
+      backdrop-filter: blur(8px);
+    }
+
+    .trainer-info { padding: 1.5rem; }
+
+    .trainer-info h3 {
+      font-family: var(--font-display);
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--bone); margin-bottom: 0.2rem;
+    }
+
+    .trainer-info .trainer-role {
+      font-size: 0.82rem; color: var(--lime); font-weight: 600; margin-bottom: 0.75rem;
+    }
+
+    .trainer-info p { font-size: 0.85rem; color: var(--muted-light); line-height: 1.6; margin-bottom: 1rem; }
+
+    .trainer-stats {
+      display: flex; gap: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .trainer-stat { text-align: center; }
+
+    .trainer-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.1rem; font-weight: 700; color: var(--lime);
+    }
+
+    .trainer-stat-lbl { font-size: 0.7rem; color: var(--muted-light); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ============================================================
+       WELLNESS PROGRAMS
+    ============================================================ */
+    #programs { background: var(--green-900); }
+
+    .programs-header { margin-bottom: 3.5rem; }
+
+    .programs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .program-card {
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      position: relative; overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--transition);
+    }
+
+    .program-card:hover { transform: scale(1.02); }
+
+    .program-card-1 { background: linear-gradient(135deg, #1a3d23, #2f6e3f); border: 1px solid rgba(181,242,94,0.15); }
+    .program-card-2 { background: linear-gradient(135deg, #1e2d3d, #2a4a6e); border: 1px solid rgba(55,138,221,0.15); }
+    .program-card-3 { background: linear-gradient(135deg, #3d1a2d, #6e2f50); border: 1px solid rgba(212,83,126,0.15); }
+    .program-card-4 { background: linear-gradient(135deg, #2d2a1a, #5c4f1e); border: 1px solid rgba(186,117,23,0.15); }
+    .program-card-5 { background: linear-gradient(135deg, #1a2a3d, #1f4a6b); border: 1px solid rgba(29,158,117,0.15); }
+    .program-card-6 { background: linear-gradient(135deg, #2a1a3d, #4a2a6b); border: 1px solid rgba(127,119,221,0.15); }
+
+    .program-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem; font-weight: 800;
+      color: var(--bone); margin-bottom: 0.6rem;
+    }
+
+    .program-card p { font-size: 0.88rem; color: rgba(255,255,255,0.6); line-height: 1.6; margin-bottom: 1.5rem; }
+
+    .program-icon {
+      font-size: 2.2rem; margin-bottom: 1.25rem;
+      display: flex;
+    }
+
+    .program-duration {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.78rem; font-weight: 600;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* ============================================================
+       PROGRESS TRACKER (interactive)
+    ============================================================ */
+    #tracker {
+      background: var(--green-800);
+      padding: 6rem 2rem;
+    }
+
+    .tracker-inner {
+      max-width: 900px; margin: 0 auto;
+      text-align: center;
+    }
+
+    .tracker-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-xl);
+      padding: 3rem;
+      margin-top: 3rem;
+    }
+
+    .tracker-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .tracker-field { display: flex; flex-direction: column; gap: 0.5rem; text-align: left; }
+
+    .tracker-field label {
+      font-size: 0.8rem; font-weight: 600;
+      color: var(--muted-light);
+      text-transform: uppercase; letter-spacing: 0.07em;
+    }
+
+    .tracker-field input, .tracker-field select {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      color: var(--bone);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      transition: border-color var(--transition-fast);
+      outline: none;
+    }
+
+    .tracker-field input:focus, .tracker-field select:focus {
+      border-color: var(--lime);
+    }
+
+    .tracker-field select option { background: var(--green-800); }
+
+    .tracker-result {
+      display: none;
+      margin-top: 2rem;
+      padding: 2rem;
+      background: rgba(181,242,94,0.08);
+      border: 1px solid rgba(181,242,94,0.2);
+      border-radius: var(--radius-md);
+    }
+
+    .tracker-result.show { display: block; animation: fadeSlideUp 0.5s ease; }
+
+    .tracker-result h4 {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 800; color: var(--lime);
+      margin-bottom: 0.5rem;
+    }
+
+    .tracker-result p { color: var(--muted-light); font-size: 0.9rem; }
+
+    /* ============================================================
+       TESTIMONIALS
+    ============================================================ */
+    #testimonials { background: var(--green-900); }
+
+    .testi-header { text-align: center; margin-bottom: 3.5rem; }
+
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .testi-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .testi-card:hover {
+      border-color: rgba(181,242,94,0.2);
+      transform: translateY(-4px);
+    }
+
+    .testi-stars { color: var(--lime); font-size: 0.85rem; margin-bottom: 1rem; }
+
+    .testi-card p {
+      font-size: 0.92rem; color: var(--bone);
+      line-height: 1.75; margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    .testi-author { display: flex; align-items: center; gap: 0.75rem; }
+
+    .testi-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-500), var(--lime));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem; color: var(--green-900);
+    }
+
+    .testi-name { font-weight: 600; font-size: 0.88rem; color: var(--bone); }
+    .testi-role { font-size: 0.75rem; color: var(--muted-light); }
+
+    /* ============================================================
+       CONTACT SECTION
+    ============================================================ */
+    #contact {
+      background: var(--green-800);
+      position: relative; overflow: hidden;
+    }
+
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1.3fr;
+      gap: 5rem; align-items: start;
+    }
+
+    .contact-info h2 { margin-bottom: 1rem; }
+
+    .contact-detail {
+      display: flex; gap: 1rem; align-items: flex-start;
+      margin-top: 2rem;
+    }
+
+    .contact-detail-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: rgba(181,242,94,0.1);
+      border: 1px solid rgba(181,242,94,0.2);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--lime); font-size: 1rem;
+    }
+
+    .contact-detail h4 {
+      font-weight: 600; font-size: 0.9rem; color: var(--bone); margin-bottom: 0.2rem;
+    }
+
+    .contact-detail p { font-size: 0.85rem; color: var(--muted-light); }
+
+    /* Form */
+    .contact-form {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .form-group {
+      display: flex; flex-direction: column; gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem; font-weight: 600;
+      color: var(--muted-light);
+      text-transform: uppercase; letter-spacing: 0.07em;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1.1rem;
+      color: var(--bone);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      outline: none; width: 100%;
+      resize: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--lime);
+      box-shadow: 0 0 0 3px rgba(181,242,94,0.12);
+    }
+
+    .form-group textarea { min-height: 130px; }
+    .form-group select option { background: var(--green-800); }
+
+    .form-success {
+      display: none;
+      text-align: center; padding: 2rem;
+      animation: fadeSlideUp 0.5s ease;
+    }
+
+    .form-success.show { display: block; }
+    .form-success i { font-size: 2.5rem; color: var(--lime); margin-bottom: 0.75rem; }
+    .form-success h3 { font-family: var(--font-display); font-size: 1.4rem; color: var(--bone); }
+    .form-success p { font-size: 0.9rem; color: var(--muted-light); margin-top: 0.4rem; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      background: var(--green-900);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 5rem 2rem 2rem;
+    }
+
+    .footer-inner { max-width: 1200px; margin: 0 auto; }
+
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem; margin-bottom: 4rem;
+    }
+
+    .footer-brand p {
+      font-size: 0.9rem; color: var(--muted-light); line-height: 1.7;
+      margin-top: 1rem; max-width: 300px;
+    }
+
+    .footer-social {
+      display: flex; gap: 0.75rem; margin-top: 1.5rem;
+    }
+
+    .footer-social a {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted-light); font-size: 0.85rem;
+      text-decoration: none;
+      transition: all var(--transition-fast);
+    }
+
+    .footer-social a:hover {
+      background: var(--lime);
+      color: var(--green-900);
+      border-color: var(--lime);
+    }
+
+    .footer-col h5 {
+      font-family: var(--font-display);
+      font-size: 0.85rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--bone); margin-bottom: 1.25rem;
+    }
+
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+
+    .footer-col a {
+      font-size: 0.88rem; color: var(--muted-light);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    .footer-col a:hover { color: var(--lime); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 1rem; flex-wrap: wrap;
+    }
+
+    .footer-copy {
+      font-size: 0.82rem; color: var(--muted-light);
+    }
+
+    .footer-copy span { color: var(--lime); }
+
+    /* ============================================================
+       ANIMATIONS
+    ============================================================ */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Number counter */
+    .count-up { display: inline-block; }
+
+    /* ============================================================
+       BACK TO TOP
+    ============================================================ */
+    #back-top {
+      position: fixed; bottom: 2rem; right: 2rem;
+      width: 44px; height: 44px;
+      background: var(--lime);
+      color: var(--green-900);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer; border: none;
+      box-shadow: var(--shadow-lime);
+      opacity: 0; visibility: hidden;
+      transition: all var(--transition);
+      z-index: 500;
+    }
+
+    #back-top.visible { opacity: 1; visibility: visible; }
+    #back-top:hover { transform: translateY(-3px); }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .feature-card-large { grid-column: span 1; }
+      .feature-card-large { display: block; }
+      .feature-card-large .feature-visual { display: none; }
+      .programs-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .hero-stats { flex-wrap: wrap; gap: 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-float { right: 0; top: -40px; }
+      .nutrition-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .programs-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .tracker-card { padding: 1.75rem; }
+    }
+
+    @media (max-width: 480px) {
+      section { padding: 4rem 1.25rem; }
+      .hero-title { font-size: 2.4rem; }
+      .hero-actions { flex-direction: column; }
+      .btn { justify-content: center; }
+    }
+
+    /* ============================================================
+       WORKOUT MODAL
+    ============================================================ */
+    .workout-modal-overlay {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .workout-modal-overlay.open {
+      opacity: 1; visibility: visible;
+    }
+
+    .workout-modal {
+      background: var(--green-800);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-xl);
+      width: 100%; max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      transform: translateY(40px) scale(0.97);
+      transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+    }
+
+    .workout-modal-overlay.open .workout-modal {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Scrollbar in modal */
+    .workout-modal::-webkit-scrollbar { width: 4px; }
+    .workout-modal::-webkit-scrollbar-track { background: transparent; }
+    .workout-modal::-webkit-scrollbar-thumb { background: var(--green-500); border-radius: 99px; }
+
+    .modal-hero {
+      height: 200px;
+      display: flex; align-items: flex-end;
+      position: relative; overflow: hidden;
+      padding: 1.75rem 2rem;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    }
+
+    .modal-hero-bg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .modal-hero-icon {
+      font-size: 9rem;
+      opacity: 0.13;
+      color: #fff;
+    }
+
+    .modal-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(18,42,24,0.95) 0%, transparent 60%);
+    }
+
+    .modal-close {
+      position: absolute; top: 1.25rem; right: 1.25rem;
+      width: 36px; height: 36px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      color: var(--bone);
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 2;
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .modal-close:hover { background: rgba(226,75,74,0.5); transform: rotate(90deg); }
+
+    .modal-hero-content {
+      position: relative; z-index: 2;
+    }
+
+    .modal-hero-content h2 {
+      font-family: var(--font-display);
+      font-size: 1.8rem; font-weight: 800;
+      color: var(--bone); line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-meta-row {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+
+    .modal-meta-chip {
+      display: flex; align-items: center; gap: 0.35rem;
+      font-size: 0.78rem; color: var(--muted-light);
+    }
+
+    .modal-meta-chip i { color: var(--lime); font-size: 0.7rem; }
+
+    .modal-body { padding: 2rem; }
+
+    /* Stats row */
+    .modal-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1rem; margin-bottom: 2rem;
+    }
+
+    .modal-stat-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+      transition: border-color var(--transition-fast);
+    }
+
+    .modal-stat-card:hover { border-color: rgba(181,242,94,0.2); }
+
+    .modal-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.35rem; font-weight: 800; color: var(--lime);
+    }
+
+    .modal-stat-lbl {
+      font-size: 0.7rem; color: var(--muted-light);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin-top: 0.2rem;
+    }
+
+    /* Section label */
+    .modal-section-label {
+      font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--lime); margin-bottom: 1rem;
+    }
+
+    /* Exercise list */
+    .exercise-list {
+      display: flex; flex-direction: column; gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .exercise-item {
+      display: flex; align-items: center; gap: 1rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .exercise-item:hover {
+      background: rgba(181,242,94,0.05);
+      border-color: rgba(181,242,94,0.18);
+      transform: translateX(4px);
+    }
+
+    .exercise-num {
+      width: 32px; height: 32px; flex-shrink: 0;
+      background: rgba(181,242,94,0.1);
+      border: 1px solid rgba(181,242,94,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.82rem; font-weight: 800; color: var(--lime);
+    }
+
+    .exercise-details { flex: 1; }
+
+    .exercise-name {
+      font-weight: 600; color: var(--bone); font-size: 0.92rem;
+    }
+
+    .exercise-spec {
+      font-size: 0.78rem; color: var(--muted-light); margin-top: 0.15rem;
+    }
+
+    .exercise-type-badge {
+      font-size: 0.68rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      padding: 0.25rem 0.6rem; border-radius: 99px;
+      flex-shrink: 0;
+    }
+
+    .type-strength { background: rgba(181,242,94,0.12); color: var(--lime); }
+    .type-cardio   { background: rgba(86,160,224,0.12); color: #56a0e0; }
+    .type-rest     { background: rgba(255,255,255,0.08); color: var(--muted-light); }
+    .type-core     { background: rgba(239,159,39,0.12); color: #efb727; }
+    .type-mobility { background: rgba(212,83,126,0.12); color: #d4537e; }
+
+    /* Description box */
+    .modal-desc {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      font-size: 0.88rem; color: var(--muted-light);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+
+    /* Tips */
+    .modal-tips {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 0.75rem; margin-bottom: 2rem;
+    }
+
+    .modal-tip {
+      display: flex; gap: 0.75rem; align-items: flex-start;
+      background: rgba(255,255,255,0.03);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+    }
+
+    .modal-tip i { color: var(--lime); font-size: 0.85rem; margin-top: 0.15rem; flex-shrink: 0; }
+
+    .modal-tip span { font-size: 0.8rem; color: var(--muted-light); line-height: 1.5; }
+
+    /* CTA row */
+    .modal-cta-row {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+
+    .modal-cta-row .btn { flex: 1; justify-content: center; }
+
+    /* Active workout view */
+    .active-workout-view {
+      display: none;
+    }
+
+    .active-workout-view.shown {
+      display: block;
+    }
+
+    .workout-details-view.hidden {
+      display: none;
+    }
+
+    /* Timer display */
+    .workout-timer-wrap {
+      text-align: center; padding: 2rem 0 1.5rem;
+    }
+
+    .workout-timer {
+      font-family: var(--font-display);
+      font-size: 5rem; font-weight: 800;
+      color: var(--lime); line-height: 1;
+      letter-spacing: -0.04em;
+      transition: color 0.3s;
+    }
+
+    .workout-timer.rest-mode { color: #56a0e0; }
+
+    .workout-timer-label {
+      font-size: 0.8rem; color: var(--muted-light);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-top: 0.5rem;
+    }
+
+    /* Current exercise display */
+    .current-exercise-card {
+      background: rgba(181,242,94,0.06);
+      border: 1px solid rgba(181,242,94,0.2);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 2rem;
+      margin: 1rem 0 1.5rem;
+      text-align: center;
+    }
+
+    .current-ex-label {
+      font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--lime); margin-bottom: 0.5rem;
+    }
+
+    .current-ex-name {
+      font-family: var(--font-display);
+      font-size: 1.4rem; font-weight: 800; color: var(--bone);
+    }
+
+    .current-ex-spec {
+      font-size: 0.88rem; color: var(--muted-light); margin-top: 0.35rem;
+    }
+
+    /* Progress bar */
+    .workout-progress-bar {
+      background: rgba(255,255,255,0.06);
+      border-radius: 99px; height: 6px;
+      margin: 0 0 1.5rem;
+      overflow: hidden;
+    }
+
+    .workout-progress-fill {
+      height: 100%; background: var(--lime);
+      border-radius: 99px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* Timer controls */
+    .timer-controls {
+      display: flex; gap: 0.75rem; justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .timer-btn {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--bone); font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .timer-btn:hover { background: rgba(255,255,255,0.12); transform: scale(1.08); }
+
+    .timer-btn.primary {
+      width: 64px; height: 64px; font-size: 1.4rem;
+      background: var(--lime); color: var(--green-900);
+      border-color: var(--lime);
+      box-shadow: var(--shadow-lime);
+    }
+
+    .timer-btn.primary:hover { background: #cbff73; }
+
+    .timer-btn.danger {
+      border-color: rgba(226,75,74,0.3);
+      color: #e24b4a;
+    }
+
+    .timer-btn.danger:hover { background: rgba(226,75,74,0.12); }
+
+    /* Queue list */
+    .exercise-queue {
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+
+    .queue-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      transition: background var(--transition-fast);
+    }
+
+    .queue-item.active {
+      background: rgba(181,242,94,0.08);
+      color: var(--bone); font-weight: 600;
+    }
+
+    .queue-item.done {
+      opacity: 0.4; text-decoration: line-through;
+    }
+
+    .queue-item.upcoming { color: var(--muted-light); }
+
+    .queue-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    .queue-dot.active { background: var(--lime); box-shadow: 0 0 8px rgba(181,242,94,0.5); }
+    .queue-dot.done { background: var(--green-500); }
+    .queue-dot.upcoming { background: rgba(255,255,255,0.15); }
+
+    /* Completion screen */
+    .completion-screen {
+      text-align: center; padding: 2.5rem 2rem 2rem;
+    }
+
+    .completion-icon {
+      font-size: 4rem; color: var(--lime);
+      margin-bottom: 1rem;
+      animation: completionBounce 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    @keyframes completionBounce {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .completion-screen h2 {
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 800; color: var(--bone);
+      margin-bottom: 0.5rem;
+    }
+
+    .completion-screen p { color: var(--muted-light); margin-bottom: 2rem; }
+
+    .completion-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1rem; margin-bottom: 2rem;
+    }
+
+    @media (max-width: 600px) {
+      .modal-stats { grid-template-columns: repeat(2, 1fr); }
+      .modal-tips { grid-template-columns: 1fr; }
+      .modal-cta-row { flex-direction: column; }
+      .workout-timer { font-size: 3.5rem; }
+      .completion-stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       LOADER
+  ============================================================ -->
+  <div id="loader">
+    <div class="loader-logo">Fit<span>Life</span></div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <!-- Custom cursor (desktop only) -->
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Back to top -->
+  <button id="back-top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+  <!-- ============================================================
+       NAVIGATION
+  ============================================================ -->
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">Fit<span>Life</span></a>
+
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#workouts">Workouts</a></li>
+      <li><a href="#nutrition">Nutrition</a></li>
+      <li><a href="#trainers">Trainers</a></li>
+      <li><a href="#programs">Programs</a></li>
+      <li><a href="#" onclick="openLogin();return false;" style="color:var(--bone-dark);font-size:0.9rem;font-weight:500;text-decoration:none;display:flex;align-items:center;gap:0.4rem;padding:0.55rem 1.1rem;border:1.5px solid rgba(255,255,255,0.15);border-radius:var(--radius-sm);transition:all 0.2s;" onmouseover="this.style.borderColor='var(--lime)';this.style.color='var(--lime)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.15)';this.style.color='var(--bone-dark)'"><i class='fa fa-user-circle'></i> Login</a>
+          <a href="#contact" class="nav-cta">Get Started</a></li>
+    </ul>
+
+    <div class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#about" class="mobile-link">About</a>
+    <a href="#features" class="mobile-link">Features</a>
+    <a href="#workouts" class="mobile-link">Workouts</a>
+    <a href="#nutrition" class="mobile-link">Nutrition</a>
+    <a href="#trainers" class="mobile-link">Trainers</a>
+    <a href="#programs" class="mobile-link">Programs</a>
+    <a href="#contact" class="mobile-link">Contact</a>
+  </div>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <section id="hero">
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+    <div class="hero-grid"></div>
+
+    <div class="hero-inner">
+      <!-- Left: Copy -->
+      <div class="hero-copy">
+        <div class="hero-badge">
+          <i class="fa-solid fa-bolt"></i>
+          Transform Your Life
+        </div>
+
+        <h1 class="hero-title">
+          Your <span class="accent">Fitness</span><br>
+          Journey Starts<br>
+          Here
+        </h1>
+
+        <p class="hero-subtitle">
+          Science-backed workout plans, personalized nutrition guidance, elite trainer profiles, and holistic wellness programs — all in one stunning platform.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#programs" class="btn btn-primary">
+            <i class="fa-solid fa-rocket"></i>
+            Start Free Trial
+          </a>
+          <a href="#workouts" class="btn btn-outline">
+            <i class="fa-solid fa-play"></i>
+            Explore Workouts
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-num count-up" data-target="50000">0</span><span class="hero-stat-num">+</span>
+            <span class="hero-stat-label">Active Members</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num count-up" data-target="200">0</span><span class="hero-stat-num">+</span>
+            <span class="hero-stat-label">Workout Plans</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-num count-up" data-target="95">0</span><span class="hero-stat-num">%</span>
+            <span class="hero-stat-label">Success Rate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dashboard card -->
+      <div class="hero-visual">
+        <div class="float-badge float-badge-1">
+          <i class="fa-solid fa-fire"></i>
+          <span>482 kcal burned today</span>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-card-header">
+            <span class="hero-card-title">Today's Progress</span>
+            <div class="hero-card-dot"></div>
+          </div>
+
+          <!-- Ring SVG -->
+          <div class="ring-wrap">
+            <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#b5f25e" stroke-width="8"
+                stroke-dasharray="251.2" stroke-dashoffset="62.8"
+                stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              <text x="50" y="54" text-anchor="middle" fill="#b5f25e"
+                font-size="16" font-weight="800" font-family="Syne, sans-serif">75%</text>
+            </svg>
+
+            <div class="ring-info">
+              <h3>6,240</h3>
+              <p>of 8,000 steps goal</p>
+            </div>
+          </div>
+
+          <div class="mini-stats">
+            <div class="mini-stat">
+              <div class="mini-stat-val">48 min</div>
+              <div class="mini-stat-lbl">Workout</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val">2.4 L</div>
+              <div class="mini-stat-lbl">Water</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val">7.2 h</div>
+              <div class="mini-stat-lbl">Sleep</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="float-badge float-badge-2">
+          <i class="fa-solid fa-trophy"></i>
+          <span>Weekly goal achieved!</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ABOUT
+  ============================================================ -->
+  <section id="about">
+    <div class="section-inner about-grid">
+      <!-- Left: Image / visual -->
+      <div class="about-image-wrap reveal">
+        <div class="about-img-card">
+          <!-- Large icon as illustration -->
+          <div class="about-illustration">
+            <i class="fa-solid fa-person-running" style="font-size: 14rem; color: var(--lime);"></i>
+          </div>
+          <div class="about-img-overlay">
+            <h4>12-Week Transformation</h4>
+            <p>Guided by certified professionals</p>
+          </div>
+        </div>
+
+        <div class="about-float">
+          <div class="about-float-val">4.9★</div>
+          <div class="about-float-lbl">App Rating</div>
+        </div>
+      </div>
+
+      <!-- Right: Text -->
+      <div class="about-content reveal">
+        <span class="section-tag">Our Story</span>
+        <h2 class="section-heading">
+          Fitness That Fits<br><span class="accent">Your Life</span>
+        </h2>
+        <p class="section-sub">
+          FitLife was born from a simple belief: everyone deserves access to expert fitness guidance. We built a science-backed platform that adapts to your goals, lifestyle, and fitness level.
+        </p>
+
+        <div class="about-perks">
+          <div class="about-perk">
+            <div class="about-perk-icon"><i class="fa-solid fa-brain"></i></div>
+            <div>
+              <h4>AI-Powered Personalization</h4>
+              <p>Our adaptive engine learns your patterns and continuously optimizes your program for maximum results.</p>
+            </div>
+          </div>
+          <div class="about-perk">
+            <div class="about-perk-icon"><i class="fa-solid fa-medal"></i></div>
+            <div>
+              <h4>Certified Expert Trainers</h4>
+              <p>Every plan is created and reviewed by NASM & ACE certified professionals with 10+ years of experience.</p>
+            </div>
+          </div>
+          <div class="about-perk">
+            <div class="about-perk-icon"><i class="fa-solid fa-users"></i></div>
+            <div>
+              <h4>Thriving Community</h4>
+              <p>Join 50,000+ members who motivate each other, share wins, and keep each other accountable.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEATURES
+  ============================================================ -->
+  <section id="features">
+    <div class="section-inner">
+      <div class="features-header reveal">
+        <span class="section-tag">What We Offer</span>
+        <h2 class="section-heading">Everything You Need to<br><span class="accent">Thrive</span></h2>
+        <p class="section-sub">A complete ecosystem for your physical and mental wellness journey.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Cards -->
+        <div class="feature-card reveal">
+          <div class="feature-icon"><i class="fa-solid fa-dumbbell"></i></div>
+          <h3>Personalized Workout Plans</h3>
+          <p>200+ curated plans from strength training to yoga, matched to your goals and fitness level.</p>
+          <span class="feature-tag">Core Feature</span>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon"><i class="fa-solid fa-apple-whole"></i></div>
+          <h3>Smart Nutrition Tracker</h3>
+          <p>Log meals, scan barcodes, and get macro-optimized meal plans from registered dietitians.</p>
+          <span class="feature-tag">Popular</span>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+          <h3>Real-Time Health Monitoring</h3>
+          <p>Sync with Apple Watch, Fitbit & Garmin. Track heart rate, sleep, and recovery in real time.</p>
+          <span class="feature-tag">Wearable Sync</span>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+          <h3>Mental Wellness Programs</h3>
+          <p>Guided meditation, breathwork, and stress management sessions for complete wellbeing.</p>
+          <span class="feature-tag">Mindfulness</span>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <h3>Advanced Progress Analytics</h3>
+          <p>Visual dashboards with streak tracking, PR records, body composition trends, and insights.</p>
+          <span class="feature-tag">Analytics</span>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon"><i class="fa-solid fa-video"></i></div>
+          <h3>Live & On-Demand Classes</h3>
+          <p>Stream HD classes in HIIT, Pilates, cycling, and more — anytime, anywhere, on any device.</p>
+          <span class="feature-tag">On-Demand</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WORKOUT PLANS
+  ============================================================ -->
+  <section id="workouts">
+    <div class="section-inner">
+      <div class="workouts-header">
+        <div class="reveal">
+          <span class="section-tag">Training Catalog</span>
+          <h2 class="section-heading">Find Your Perfect<br><span class="accent">Workout</span></h2>
+        </div>
+
+        <div class="filter-tabs reveal" id="filterTabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="strength">Strength</button>
+          <button class="filter-tab" data-filter="cardio">Cardio</button>
+          <button class="filter-tab" data-filter="yoga">Yoga</button>
+          <button class="filter-tab" data-filter="hiit">HIIT</button>
+        </div>
+      </div>
+
+      <div class="workout-grid" id="workoutGrid">
+        <!-- Cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       NUTRITION
+  ============================================================ -->
+  <section id="nutrition">
+    <div class="section-inner nutrition-grid">
+      <!-- Left text -->
+      <div class="reveal">
+        <span class="section-tag">Fuel Your Body</span>
+        <h2 class="section-heading">Smart <span class="accent">Nutrition</span><br>Guidance</h2>
+        <p class="section-sub">Achieve your goals faster with personalized macro tracking and expert-approved meal strategies.</p>
+
+        <div class="nutrition-tips">
+          <div class="nutrition-tip">
+            <i class="fa-solid fa-droplet"></i>
+            <div>
+              <h4>Hydration First</h4>
+              <p>Drink 2–3 litres of water daily. Even mild dehydration reduces performance by 10–20%.</p>
+            </div>
+          </div>
+          <div class="nutrition-tip">
+            <i class="fa-solid fa-egg"></i>
+            <div>
+              <h4>Prioritize Protein</h4>
+              <p>Aim for 1.6–2.2g of protein per kg of bodyweight to maximize muscle synthesis and satiety.</p>
+            </div>
+          </div>
+          <div class="nutrition-tip">
+            <i class="fa-solid fa-clock"></i>
+            <div>
+              <h4>Strategic Meal Timing</h4>
+              <p>Eat a protein-rich meal within 30 minutes of your workout to accelerate recovery.</p>
+            </div>
+          </div>
+          <div class="nutrition-tip">
+            <i class="fa-solid fa-leaf"></i>
+            <div>
+              <h4>Whole Food Priority</h4>
+              <p>Build 80% of your diet around whole, minimally processed foods for sustained energy.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Macro card -->
+      <div class="reveal">
+        <div class="macro-card">
+          <div class="macro-card-title">Today's Macros — Sample Day</div>
+          <div class="macro-total">
+            <div class="macro-total-num">1,840</div>
+            <div class="macro-total-label">of 2,200 kcal target</div>
+          </div>
+
+          <div class="macro-bars">
+            <div class="macro-row">
+              <div class="macro-row-header">
+                <span class="macro-row-name">Protein</span>
+                <span class="macro-row-val">148g / 180g</span>
+              </div>
+              <div class="macro-bar-track">
+                <div class="macro-bar-fill" style="width: 0%; background: #b5f25e;" data-width="82%"></div>
+              </div>
+            </div>
+            <div class="macro-row">
+              <div class="macro-row-header">
+                <span class="macro-row-name">Carbohydrates</span>
+                <span class="macro-row-val">195g / 220g</span>
+              </div>
+              <div class="macro-bar-track">
+                <div class="macro-bar-fill" style="width: 0%; background: #56a0e0;" data-width="89%"></div>
+              </div>
+            </div>
+            <div class="macro-row">
+              <div class="macro-row-header">
+                <span class="macro-row-name">Healthy Fats</span>
+                <span class="macro-row-val">54g / 73g</span>
+              </div>
+              <div class="macro-bar-track">
+                <div class="macro-bar-fill" style="width: 0%; background: #ef9f27;" data-width="74%"></div>
+              </div>
+            </div>
+            <div class="macro-row">
+              <div class="macro-row-header">
+                <span class="macro-row-name">Fiber</span>
+                <span class="macro-row-val">28g / 35g</span>
+              </div>
+              <div class="macro-bar-track">
+                <div class="macro-bar-fill" style="width: 0%; background: #d4537e;" data-width="80%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 2rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="#contact" class="btn btn-primary" style="flex: 1; justify-content: center; font-size: 0.85rem;">
+              <i class="fa-solid fa-calendar-check"></i>
+              Get My Meal Plan
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TRAINERS
+  ============================================================ -->
+  <section id="trainers">
+    <div class="section-inner">
+      <div class="trainers-header reveal">
+        <span class="section-tag">Meet The Experts</span>
+        <h2 class="section-heading">World-Class <span class="accent">Trainers</span></h2>
+        <p class="section-sub">Certified professionals dedicated to transforming your fitness journey with personalized attention.</p>
+      </div>
+
+      <div class="trainers-grid">
+
+        <div class="trainer-card reveal">
+          <div class="trainer-avatar">
+            <i class="fa-solid fa-person-running trainer-avatar-icon"></i>
+            <span class="trainer-specialty">Strength & Power</span>
+          </div>
+          <div class="trainer-info">
+            <h3>Marcus Thompson</h3>
+            <div class="trainer-role">Head Strength Coach</div>
+            <p>Former Olympic strength athlete turned coach. Marcus brings elite-level programming to everyday fitness goals.</p>
+            <div class="trainer-stats">
+              <div class="trainer-stat"><div class="trainer-stat-val">12</div><div class="trainer-stat-lbl">Years Exp</div></div>
+              <div class="trainer-stat"><div class="trainer-stat-val">1.2K</div><div class="trainer-stat-lbl">Clients</div></div>
+              <div class="trainer-stat"><div class="trainer-stat-val">4.9★</div><div class="trainer-stat-lbl">Rating</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trainer-card reveal">
+          <div class="trainer-avatar" style="background: linear-gradient(160deg, #1e2d3d, #2a4a6e);">
+            <i class="fa-solid fa-spa trainer-avatar-icon"></i>
+            <span class="trainer-specialty">Yoga & Mindfulness</span>
+          </div>
+          <div class="trainer-info">
+            <h3>Priya Sharma</h3>
+            <div class="trainer-role">Wellness & Yoga Expert</div>
+            <p>500-hour RYT certified with deep expertise in Vinyasa, Yin yoga, and mindfulness-based stress reduction.</p>
+            <div class="trainer-stats">
+              <div class="trainer-stat"><div class="trainer-stat-val">8</div><div class="trainer-stat-lbl">Years Exp</div></div>
+              <div class="trainer-stat"><div class="trainer-stat-val">2.1K</div><div class="trainer-stat-lbl">Clients</div></div>
+              <div class="trainer-stat"><div class="trainer-stat-val">5.0★</div><div class="trainer-stat-lbl">Rating</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trainer-card reveal">
+          <div class="trainer-avatar" style="background: linear-gradient(160deg, #3d1a2d, #6e2f50);">
+            <i class="fa-solid fa-heart-pulse trainer-avatar-icon"></i>
+            <span class="trainer-specialty">Cardio & HIIT</span>
+          </div>
+          <div class="trainer-info">
+            <h3>Aisha Okonkwo</h3>
+            <div class="trainer-role">Cardio Performance Coach</div>
+            <p>NASM-certified specialist in high-intensity interval training and cardio periodization for fat loss.</p>
+            <div class="trainer-stats">
+              <div class="trainer-stat"><div class="trainer-stat-val">9</div><div class="trainer-stat-lbl">Years Exp</div></div>
+              <div class="trainer-stat"><div class="trainer-stat-val">890</div><div class="trainer-stat-lbl">Clients</div></div>
+              <div class="trainer-stat"><div class="trainer-stat-val">4.8★</div><div class="trainer-stat-lbl">Rating</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="trainer-card reveal">
+          <div class="trainer-avatar" style="background: linear-gradient(160deg, #2d2a1a, #5c4f1e);">
+            <i class="fa-solid fa-utensils trainer-avatar-icon"></i>
+            <span class="trainer-specialty">Nutrition & Diet</span>
+          </div>
+          <div class="trainer-info">
+            <h3>Dr. Raj Patel</h3>
+            <div class="trainer-role">Sports Nutritionist</div>
+            <p>PhD in Sports Nutrition. Raj has guided professional athletes and everyday enthusiasts to peak performance.</p>
+            <div class="trainer-stats">
+              <div class="trainer-stat"><div class="trainer-stat-val">15</div><div class="trainer-stat-lbl">Years Exp</div></div>
+              <div class="trainer-stat"><div class="trainer-stat-val">3.4K</div><div class="trainer-stat-lbl">Clients</div></div>
+              <div class="trainer-stat"><div class="trainer-stat-val">5.0★</div><div class="trainer-stat-lbl">Rating</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WELLNESS PROGRAMS
+  ============================================================ -->
+  <section id="programs">
+    <div class="section-inner">
+      <div class="programs-header reveal">
+        <span class="section-tag">Wellness Programs</span>
+        <h2 class="section-heading">Choose Your<br><span class="accent">Path</span></h2>
+        <p class="section-sub">Holistic programs designed to transform every dimension of your wellbeing.</p>
+      </div>
+
+      <div class="programs-grid">
+        <div class="program-card program-card-1 reveal">
+          <div class="program-icon"><i class="fa-solid fa-fire" style="color: var(--lime);"></i></div>
+          <h3>Fat Burn Elite</h3>
+          <p>High-intensity metabolic conditioning designed to torch fat while preserving lean muscle mass.</p>
+          <div class="program-duration"><i class="fa-regular fa-clock"></i> 8 Weeks</div>
+        </div>
+
+        <div class="program-card program-card-2 reveal">
+          <div class="program-icon"><i class="fa-solid fa-dumbbell" style="color: #56a0e0;"></i></div>
+          <h3>Muscle Mastery</h3>
+          <p>Progressive overload hypertrophy program for maximum muscle gain and strength development.</p>
+          <div class="program-duration"><i class="fa-regular fa-clock"></i> 12 Weeks</div>
+        </div>
+
+        <div class="program-card program-card-3 reveal">
+          <div class="program-icon"><i class="fa-solid fa-spa" style="color: #d4537e;"></i></div>
+          <h3>Mind & Body Reset</h3>
+          <p>Yoga, meditation, and functional movement combined for total physical and mental restoration.</p>
+          <div class="program-duration"><i class="fa-regular fa-clock"></i> 6 Weeks</div>
+        </div>
+
+        <div class="program-card program-card-4 reveal">
+          <div class="program-icon"><i class="fa-solid fa-person-running" style="color: #ef9f27;"></i></div>
+          <h3>Marathon Ready</h3>
+          <p>Structured endurance training from 5K base runs to full 42K marathon finish line readiness.</p>
+          <div class="program-duration"><i class="fa-regular fa-clock"></i> 16 Weeks</div>
+        </div>
+
+        <div class="program-card program-card-5 reveal">
+          <div class="program-icon"><i class="fa-solid fa-leaf" style="color: #1d9e75;"></i></div>
+          <h3>Clean Eating Kickstart</h3>
+          <p>A whole-food nutrition overhaul with meal plans, grocery lists, and daily coaching check-ins.</p>
+          <div class="program-duration"><i class="fa-regular fa-clock"></i> 4 Weeks</div>
+        </div>
+
+        <div class="program-card program-card-6 reveal">
+          <div class="program-icon"><i class="fa-solid fa-moon" style="color: #7f77dd;"></i></div>
+          <h3>Sleep & Recovery</h3>
+          <p>Science-backed protocol to optimize sleep quality, reduce cortisol, and accelerate recovery.</p>
+          <div class="program-duration"><i class="fa-regular fa-clock"></i> 3 Weeks</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       BMI / FITNESS TRACKER (interactive)
+  ============================================================ -->
+  <section id="tracker">
+    <div class="tracker-inner">
+      <div class="reveal">
+        <span class="section-tag">Your Fitness Score</span>
+        <h2 class="section-heading">Calculate Your <span class="accent">BMI</span></h2>
+        <p class="section-sub" style="margin: 0 auto;">Get an instant snapshot of your health and discover the right FitLife program for your goals.</p>
+      </div>
+
+      <div class="tracker-card reveal">
+        <div class="tracker-form">
+          <div class="tracker-field">
+            <label>Age</label>
+            <input type="number" id="bmiAge" placeholder="e.g. 28" min="10" max="100" />
+          </div>
+          <div class="tracker-field">
+            <label>Weight (kg)</label>
+            <input type="number" id="bmiWeight" placeholder="e.g. 70" min="20" max="300" />
+          </div>
+          <div class="tracker-field">
+            <label>Height (cm)</label>
+            <input type="number" id="bmiHeight" placeholder="e.g. 175" min="100" max="250" />
+          </div>
+          <div class="tracker-field">
+            <label>Goal</label>
+            <select id="bmiGoal">
+              <option value="">Select goal</option>
+              <option value="lose">Lose Weight</option>
+              <option value="gain">Build Muscle</option>
+              <option value="maintain">Stay Fit</option>
+              <option value="endurance">Boost Endurance</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="calculateBMI()" style="width: 100%; justify-content: center;">
+          <i class="fa-solid fa-calculator"></i>
+          Calculate & Get Recommendations
+        </button>
+
+        <div class="tracker-result" id="bmiResult">
+          <h4 id="bmiScore"></h4>
+          <p id="bmiDesc"></p>
+          <p id="bmiRecommend" style="margin-top: 0.75rem; color: var(--lime); font-weight: 600;"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TESTIMONIALS
+  ============================================================ -->
+  <section id="testimonials">
+    <div class="section-inner">
+      <div class="testi-header reveal">
+        <span class="section-tag">Success Stories</span>
+        <h2 class="section-heading">Real Results from Real<br><span class="accent">People</span></h2>
+      </div>
+
+      <div class="testi-grid">
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p>"FitLife completely changed my relationship with exercise. Lost 18kg in 5 months and feel stronger than I did at 25. The trainer guidance was invaluable."</p>
+          <div class="testi-author">
+            <div class="testi-avatar">SK</div>
+            <div>
+              <div class="testi-name">Sneha Kapoor</div>
+              <div class="testi-role">Lost 18kg · Fat Burn Elite Program</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p>"The nutrition tracking and meal plan feature is extraordinary. My energy levels are through the roof and my marathon time improved by 40 minutes!"</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background: linear-gradient(135deg, #2a4a6e, #56a0e0);">AR</div>
+            <div>
+              <div class="testi-name">Arjun Reddy</div>
+              <div class="testi-role">Marathon Ready Program</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card reveal">
+          <div class="testi-stars">★★★★★</div>
+          <p>"As a busy professional, I needed something flexible. FitLife's on-demand classes and smart scheduling made it possible to stay consistent for the first time ever."</p>
+          <div class="testi-author">
+            <div class="testi-avatar" style="background: linear-gradient(135deg, #6e2f50, #d4537e);">PM</div>
+            <div>
+              <div class="testi-name">Pooja Mehta</div>
+              <div class="testi-role">Mind & Body Reset Program</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CONTACT
+  ============================================================ -->
+  <section id="contact">
+    <div class="section-inner contact-grid">
+      <!-- Left info -->
+      <div class="contact-info reveal">
+        <span class="section-tag">Get In Touch</span>
+        <h2 class="section-heading">Start Your <span class="accent">Journey</span><br>Today</h2>
+        <p class="section-sub">Have questions? Our team is ready to help you find the perfect program and get you started.</p>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <div>
+            <h4>Our Studio</h4>
+            <p>14 Wellness Boulevard, Bengaluru, Karnataka 560001</p>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon"><i class="fa-solid fa-envelope"></i></div>
+          <div>
+            <h4>Email Us</h4>
+            <p>hello@fitlife.in</p>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon"><i class="fa-solid fa-phone"></i></div>
+          <div>
+            <h4>Call Us</h4>
+            <p>+91 98765 43210</p>
+          </div>
+        </div>
+
+        <div class="contact-detail">
+          <div class="contact-detail-icon"><i class="fa-solid fa-clock"></i></div>
+          <div>
+            <h4>Studio Hours</h4>
+            <p>Mon–Sat: 5:30 AM – 10:00 PM<br>Sunday: 6:00 AM – 6:00 PM</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right form -->
+      <div class="reveal">
+        <div class="contact-form">
+          <div id="contactFormWrap">
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="firstName" placeholder="Arjun" />
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="lastName" placeholder="Mehta" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="contactEmail" placeholder="arjun@email.com" />
+            </div>
+
+            <div class="form-group">
+              <label>I'm Interested In</label>
+              <select id="contactInterest">
+                <option value="">Select a program</option>
+                <option>Fat Burn Elite</option>
+                <option>Muscle Mastery</option>
+                <option>Mind & Body Reset</option>
+                <option>Marathon Ready</option>
+                <option>Clean Eating Kickstart</option>
+                <option>1-on-1 Personal Training</option>
+                <option>General Enquiry</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Your Message</label>
+              <textarea id="contactMessage" placeholder="Tell us about your fitness goals…"></textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="submitForm()" style="width: 100%; justify-content: center; font-size: 0.95rem;">
+              <i class="fa-solid fa-paper-plane"></i>
+              Send Message
+            </button>
+          </div>
+
+          <div class="form-success" id="formSuccess">
+            <i class="fa-solid fa-circle-check"></i>
+            <h3>Message Sent!</h3>
+            <p>Thanks for reaching out. Our team will get back to you within 24 hours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#hero" class="nav-logo">Fit<span>Life</span></a>
+          <p>Your complete fitness and wellness ecosystem. Science-backed programs, expert coaching, and a community that keeps you going.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h5>Programs</h5>
+          <ul>
+            <li><a href="#programs">Fat Burn Elite</a></li>
+            <li><a href="#programs">Muscle Mastery</a></li>
+            <li><a href="#programs">Mind & Body Reset</a></li>
+            <li><a href="#programs">Marathon Ready</a></li>
+            <li><a href="#programs">Clean Eating</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Company</h5>
+          <ul>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#trainers">Our Trainers</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#testimonials">Success Stories</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Support</h5>
+          <ul>
+            <li><a href="#">Help Center</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Cookie Policy</a></li>
+            <li><a href="#">Accessibility</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">
+          © 2026 <span>FitLife</span>. All rights reserved. Built with ❤️ for a healthier world.
+        </p>
+        <p class="footer-copy">Designed for Hackathon Excellence</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       WORKOUT MODAL
+  ============================================================ -->
+  <div class="workout-modal-overlay" id="workoutModal" role="dialog" aria-modal="true" aria-label="Workout detail">
+
+    <div class="workout-modal" id="workoutModalInner">
+      <button class="modal-close" id="modalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+
+      <!-- === DETAIL VIEW === -->
+      <div id="workoutDetailsView">
+        <!-- Hero banner -->
+        <div class="modal-hero" id="modalHero">
+          <div class="modal-hero-bg" id="modalHeroBg">
+            <i class="fa-solid fa-dumbbell modal-hero-icon" id="modalHeroIcon"></i>
+          </div>
+          <div class="modal-hero-overlay"></div>
+          <div class="modal-hero-content">
+            <h2 id="modalTitle">Workout Name</h2>
+            <div class="modal-meta-row">
+              <span class="modal-meta-chip"><i class="fa-regular fa-clock"></i> <span id="modalDuration">—</span></span>
+              <span class="modal-meta-chip"><i class="fa-solid fa-signal"></i> <span id="modalLevel">—</span></span>
+              <span class="modal-meta-chip"><i class="fa-solid fa-tag"></i> <span id="modalCategory">—</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <!-- Quick stats -->
+          <div class="modal-stats">
+            <div class="modal-stat-card">
+              <div class="modal-stat-val" id="modalCalBurn">—</div>
+              <div class="modal-stat-lbl">Calories</div>
+            </div>
+            <div class="modal-stat-card">
+              <div class="modal-stat-val" id="modalExCount">—</div>
+              <div class="modal-stat-lbl">Exercises</div>
+            </div>
+            <div class="modal-stat-card">
+              <div class="modal-stat-val" id="modalSets">—</div>
+              <div class="modal-stat-lbl">Total Sets</div>
+            </div>
+            <div class="modal-stat-card">
+              <div class="modal-stat-val" id="modalRest">—</div>
+              <div class="modal-stat-lbl">Rest Between</div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="modal-section-label">About This Workout</div>
+          <div class="modal-desc" id="modalDesc">—</div>
+
+          <!-- Exercises -->
+          <div class="modal-section-label">Exercise Breakdown</div>
+          <div class="exercise-list" id="modalExerciseList"><!-- injected --></div>
+
+          <!-- Tips -->
+          <div class="modal-section-label">Pro Tips</div>
+          <div class="modal-tips" id="modalTips"><!-- injected --></div>
+
+          <!-- CTA -->
+          <div class="modal-cta-row">
+            <a href="#contact" class="btn btn-outline" onclick="closeWorkoutModal()">
+              <i class="fa-solid fa-calendar-check"></i> Book a Trainer
+            </a>
+            <button class="btn btn-primary" id="startWorkoutBtn">
+              <i class="fa-solid fa-play"></i> Start Workout
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- === ACTIVE WORKOUT VIEW === -->
+      <div id="activeWorkoutView" class="active-workout-view">
+        <div style="padding: 1.75rem 2rem 0; display: flex; align-items: center; justify-content: space-between;">
+          <button class="btn btn-outline" id="backToDetailBtn" style="font-size:0.82rem; padding:0.45rem 1rem;">
+            <i class="fa-solid fa-arrow-left"></i> Details
+          </button>
+          <span style="font-size:0.78rem; color:var(--muted-light); text-transform:uppercase; letter-spacing:0.08em;" id="activeWorkoutName">—</span>
+          <button class="timer-btn danger" id="endWorkoutBtn" title="End workout">
+            <i class="fa-solid fa-stop"></i>
+          </button>
+        </div>
+
+        <!-- Progress bar -->
+        <div style="padding: 1rem 2rem 0;">
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted-light); margin-bottom:0.4rem;">
+            <span id="activeExLabel">—</span>
+            <span id="progressLabel">0 / 0</span>
+          </div>
+          <div class="workout-progress-bar">
+            <div class="workout-progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Current exercise card -->
+        <div style="padding: 0 2rem;">
+          <div class="current-exercise-card">
+            <div class="current-ex-label" id="currentExStatus">UPCOMING</div>
+            <div class="current-ex-name" id="currentExName">—</div>
+            <div class="current-ex-spec" id="currentExSpec">—</div>
+          </div>
+
+          <!-- Timer -->
+          <div class="workout-timer-wrap">
+            <div class="workout-timer" id="workoutTimerDisplay">0:00</div>
+            <div class="workout-timer-label" id="workoutTimerLabel">TAP PLAY TO START</div>
+          </div>
+
+          <!-- Controls -->
+          <div class="timer-controls">
+            <button class="timer-btn" id="prevExBtn" title="Previous exercise"><i class="fa-solid fa-backward-step"></i></button>
+            <button class="timer-btn primary" id="playPauseBtn" title="Play/Pause"><i class="fa-solid fa-play"></i></button>
+            <button class="timer-btn" id="nextExBtn" title="Next exercise"><i class="fa-solid fa-forward-step"></i></button>
+          </div>
+
+          <!-- Queue -->
+          <div class="modal-section-label">Workout Queue</div>
+          <div class="exercise-queue" id="activeQueue"><!-- injected --></div>
+        </div>
+
+        <div style="padding: 2rem;"></div>
+      </div>
+
+      <!-- === COMPLETION VIEW === -->
+      <div id="completionView" style="display:none;">
+        <div class="completion-screen">
+          <div class="completion-icon"><i class="fa-solid fa-trophy"></i></div>
+          <h2>Workout Complete!</h2>
+          <p id="completionMsg">You crushed it. Great work!</p>
+          <div class="completion-stats" id="completionStats"><!-- injected --></div>
+          <div class="modal-cta-row">
+            <button class="btn btn-outline" onclick="closeWorkoutModal()">
+              <i class="fa-solid fa-house"></i> Back to Home
+            </button>
+            <a href="#contact" class="btn btn-primary" onclick="closeWorkoutModal()">
+              <i class="fa-solid fa-calendar-check"></i> Book Follow-Up
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    // ============================================================
+    // WORKOUT DATA
+    // ============================================================
+    const workouts = [
+      { id: 1, category: 'strength', name: 'Power Lifter Pro', duration: '55 min', level: 'advanced', icon: 'fa-dumbbell', desc: 'Compound lifts: squat, deadlift, bench. Progressive overload for raw strength gains.', color: '#1a3d23' },
+      { id: 2, category: 'cardio', name: 'Sunrise Cardio Burn', duration: '40 min', level: 'beginner', icon: 'fa-person-running', desc: 'Low-impact steady-state cardio for fat oxidation. Perfect for early mornings.', color: '#1e2d3d' },
+      { id: 3, category: 'hiit', name: 'Inferno HIIT 30', duration: '30 min', level: 'intermediate', icon: 'fa-fire', desc: 'Tabata-style intervals. 20 seconds on, 10 off. Maximum calorie burn in minimum time.', color: '#3d1a1a' },
+      { id: 4, category: 'yoga', name: 'Morning Flow Yoga', duration: '45 min', level: 'beginner', icon: 'fa-spa', desc: 'Energizing Vinyasa sequence to wake the body, improve flexibility, and center the mind.', color: '#2d1a3d' },
+      { id: 5, category: 'strength', name: 'Upper Body Sculpt', duration: '50 min', level: 'intermediate', icon: 'fa-dumbbell', desc: 'Chest, back, shoulders, and arms. Hypertrophy-focused with supersets and drop sets.', color: '#1a2d3d' },
+      { id: 6, category: 'hiit', name: 'Bodyweight Blast', duration: '25 min', level: 'beginner', icon: 'fa-person-running', desc: 'Zero equipment needed. Jump squats, burpees, and plyo push-ups for a full-body burn.', color: '#2a3d1a' },
+      { id: 7, category: 'cardio', name: 'Cycle & Tone', duration: '60 min', level: 'intermediate', icon: 'fa-bicycle', desc: 'Spin bike intervals combined with light resistance training for lean muscle and endurance.', color: '#3d2d1a' },
+      { id: 8, category: 'yoga', name: 'Deep Stretch & Restore', duration: '60 min', level: 'beginner', icon: 'fa-spa', desc: 'Yin yoga for fascia release, joint mobility, and deep parasympathetic nervous system reset.', color: '#1a2a3d' },
+      { id: 9, category: 'strength', name: 'Leg Day Destroyer', duration: '65 min', level: 'advanced', icon: 'fa-dumbbell', desc: 'Squats, lunges, RDLs, and calf raises. Build powerful, athletic legs from the ground up.', color: '#2d1a1a' },
+    ];
+
+    const difficultyMap = { beginner: 'diff-beginner', intermediate: 'diff-intermediate', advanced: 'diff-advanced' };
+
+    // Render workout cards
+    function renderWorkouts(filter = 'all') {
+      const grid = document.getElementById('workoutGrid');
+      const filtered = filter === 'all' ? workouts : workouts.filter(w => w.category === filter);
+      grid.innerHTML = filtered.map(w => `
+        <div class="workout-card" title="Click to view full workout">
+          <div class="workout-thumb" style="background: linear-gradient(135deg, ${w.color}, ${w.color}aa);">
+            <i class="fa-solid ${w.icon} workout-thumb-icon"></i>
+            <span class="workout-difficulty ${difficultyMap[w.level]}">${w.level}</span>
+          </div>
+          <div class="workout-info">
+            <h3>${w.name}</h3>
+            <div class="workout-meta">
+              <span><i class="fa-regular fa-clock"></i> ${w.duration}</span>
+              <span><i class="fa-solid fa-tag"></i> ${w.category.charAt(0).toUpperCase() + w.category.slice(1)}</span>
+            </div>
+            <p>${w.desc}</p>
+            <div style="margin-top:1rem; display:flex; align-items:center; justify-content:space-between;">
+              <span style="font-size:0.75rem; color:var(--muted-light);">Click to explore</span>
+              <span style="font-size:0.78rem; font-weight:700; color:var(--lime); display:flex; align-items:center; gap:0.35rem;">
+                View Plan <i class="fa-solid fa-arrow-right" style="font-size:0.65rem;"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Re-animate cards
+      grid.querySelectorAll('.workout-card').forEach((card, i) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+          card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+          card.style.opacity = '1';
+          card.style.transform = 'translateY(0)';
+        }, i * 80);
+      });
+    }
+
+    // Filter tabs
+    document.getElementById('filterTabs').addEventListener('click', e => {
+      const tab = e.target.closest('.filter-tab');
+      if (!tab) return;
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderWorkouts(tab.dataset.filter);
+    });
+
+    renderWorkouts();
+
+    // ============================================================
+    // WORKOUT DETAIL DATA
+    // ============================================================
+    const workoutDetails = {
+      1: {
+        calories: '520', rest: '90s',
+        exercises: [
+          { name: 'Barbell Back Squat',    spec: '4 sets × 5 reps @ 80% 1RM',  type: 'strength',  dur: 90 },
+          { name: 'Romanian Deadlift',     spec: '4 sets × 6 reps @ 75% 1RM',  type: 'strength',  dur: 90 },
+          { name: 'Barbell Bench Press',   spec: '4 sets × 5 reps @ 80% 1RM',  type: 'strength',  dur: 90 },
+          { name: 'Rest',                  spec: '90 seconds',                  type: 'rest',      dur: 90 },
+          { name: 'Overhead Press',        spec: '3 sets × 6 reps @ 70% 1RM',  type: 'strength',  dur: 75 },
+          { name: 'Weighted Pull-Ups',     spec: '3 sets × 5 reps',            type: 'strength',  dur: 75 },
+          { name: 'Core Plank Hold',       spec: '3 × 60 seconds',             type: 'core',      dur: 60 },
+        ],
+        tips: [
+          { icon: 'fa-bullseye', text: 'Warm up thoroughly — 2 light sets before each main lift.' },
+          { icon: 'fa-chart-line', text: 'Add 2.5kg when you hit all reps with good form.' },
+          { icon: 'fa-stopwatch', text: 'Rest the full 90s between heavy sets for CNS recovery.' },
+          { icon: 'fa-shield-halved', text: 'Film your squat from the side to check depth.' },
+        ],
+      },
+      2: {
+        calories: '320', rest: '60s',
+        exercises: [
+          { name: '5-Min Walk Warm-Up',    spec: 'Easy pace, arms swinging',     type: 'cardio',   dur: 300 },
+          { name: 'Brisk Walk Intervals',  spec: '5 min brisk, 2 min easy × 4', type: 'cardio',   dur: 420 },
+          { name: 'Low-Impact Jog',        spec: '8 minutes steady state',       type: 'cardio',   dur: 480 },
+          { name: 'Active Recovery Walk',  spec: '3 minutes easy pace',          type: 'rest',     dur: 180 },
+          { name: 'Bodyweight Squats',     spec: '3 × 15 reps',                 type: 'strength', dur: 45 },
+          { name: 'Standing Hip Circles',  spec: '10 each direction',            type: 'mobility', dur: 45 },
+          { name: 'Cool-Down Walk',        spec: '5 minutes slow pace',          type: 'cardio',   dur: 300 },
+        ],
+        tips: [
+          { icon: 'fa-heart-pulse', text: 'Keep heart rate at 55–65% of max for optimal fat burn.' },
+          { icon: 'fa-shoe-prints', text: 'Invest in good running shoes to protect your joints.' },
+          { icon: 'fa-droplet', text: 'Drink water before, during, and after — sip every 10 mins.' },
+          { icon: 'fa-sun', text: 'Best outdoors in the morning for a mood and vitamin D boost.' },
+        ],
+      },
+      3: {
+        calories: '400', rest: '10s',
+        exercises: [
+          { name: 'Jump Squats',           spec: '20s on / 10s off × 8 rounds', type: 'cardio',   dur: 20 },
+          { name: 'Push-Up Burpees',       spec: '20s on / 10s off × 8 rounds', type: 'cardio',   dur: 20 },
+          { name: 'Mountain Climbers',     spec: '20s on / 10s off × 8 rounds', type: 'core',     dur: 20 },
+          { name: 'Rest',                  spec: '60 second recovery',          type: 'rest',     dur: 60 },
+          { name: 'High Knees',            spec: '20s on / 10s off × 8 rounds', type: 'cardio',   dur: 20 },
+          { name: 'Lateral Skater Hops',   spec: '20s on / 10s off × 8 rounds', type: 'cardio',   dur: 20 },
+          { name: 'Plank to Down-Dog',     spec: '20s on / 10s off × 4 rounds', type: 'core',     dur: 20 },
+        ],
+        tips: [
+          { icon: 'fa-fire', text: 'Push maximum intensity during every "on" interval.' },
+          { icon: 'fa-stopwatch', text: 'Use a gymboss or phone timer for precise intervals.' },
+          { icon: 'fa-hand-holding-heart', text: 'Modify with low-impact swaps if needed — still effective.' },
+          { icon: 'fa-temperature-low', text: 'Cool down 5 mins post-HIIT to reduce cortisol spike.' },
+        ],
+      },
+      4: {
+        calories: '220', rest: 'Flow',
+        exercises: [
+          { name: 'Child\'s Pose',         spec: '5 breaths — ground your energy', type: 'mobility', dur: 45 },
+          { name: 'Cat-Cow Flow',          spec: '10 rounds, breath-synced',        type: 'mobility', dur: 60 },
+          { name: 'Sun Salutation A',      spec: '5 rounds continuous flow',        type: 'cardio',   dur: 120 },
+          { name: 'Warrior I & II',        spec: '60s each side, 2 rounds',         type: 'strength', dur: 90 },
+          { name: 'Triangle Pose',         spec: '45s each side, hold steady',      type: 'mobility', dur: 60 },
+          { name: 'Seated Forward Fold',   spec: '90 seconds, breathe deep',        type: 'mobility', dur: 90 },
+          { name: 'Savasana',              spec: '5 minutes full relaxation',        type: 'rest',     dur: 300 },
+        ],
+        tips: [
+          { icon: 'fa-wind', text: 'Let breath lead every movement — inhale to expand, exhale to deepen.' },
+          { icon: 'fa-mat', text: 'Use a mat with good grip to protect wrists and knees.' },
+          { icon: 'fa-eye', text: 'Soft gaze (drishti) helps maintain balance and focus.' },
+          { icon: 'fa-clock', text: 'Morning practice on an empty stomach for best mental clarity.' },
+        ],
+      },
+      5: {
+        calories: '430', rest: '75s',
+        exercises: [
+          { name: 'Incline Dumbbell Press', spec: '4 sets × 10 reps',           type: 'strength', dur: 60 },
+          { name: 'Bent-Over Barbell Row',  spec: '4 sets × 10 reps',           type: 'strength', dur: 60 },
+          { name: 'Arnold Press',           spec: '3 sets × 12 reps',           type: 'strength', dur: 45 },
+          { name: 'Superset — Drop Set',    spec: '75s rest between supersets', type: 'rest',     dur: 75 },
+          { name: 'Cable Lateral Raises',   spec: '3 sets × 15 reps',           type: 'strength', dur: 45 },
+          { name: 'EZ Bar Curl + Skullcrusher', spec: '3 supersets × 12/10',   type: 'strength', dur: 60 },
+          { name: 'Face Pulls',             spec: '3 × 20 reps — rotator health', type: 'core',   dur: 45 },
+        ],
+        tips: [
+          { icon: 'fa-arrows-to-circle', text: 'Full range of motion beats heavy weight with half range.' },
+          { icon: 'fa-layer-group', text: 'Supersets keep the heart rate up and shorten session time.' },
+          { icon: 'fa-triangle-exclamation', text: 'Warm up rotator cuffs with band pull-aparts before lifting.' },
+          { icon: 'fa-dumbbell', text: 'Mind-muscle connection: squeeze at peak contraction every rep.' },
+        ],
+      },
+      6: {
+        calories: '260', rest: '30s',
+        exercises: [
+          { name: 'Jump Squats',            spec: '3 × 15 reps explosive',      type: 'cardio',   dur: 45 },
+          { name: 'Plyo Push-Ups',          spec: '3 × 10 reps',                type: 'strength', dur: 40 },
+          { name: 'Burpees',                spec: '3 × 10 reps',                type: 'cardio',   dur: 45 },
+          { name: 'Rest',                   spec: '30 seconds active rest',     type: 'rest',     dur: 30 },
+          { name: 'Tuck Jumps',             spec: '3 × 12 reps',                type: 'cardio',   dur: 40 },
+          { name: 'Diamond Push-Ups',       spec: '3 × 12 reps',                type: 'strength', dur: 40 },
+          { name: 'Ab Bicycle Crunches',    spec: '3 × 20 reps each side',      type: 'core',     dur: 45 },
+        ],
+        tips: [
+          { icon: 'fa-house', text: 'No equipment needed — perfect for home or travel.' },
+          { icon: 'fa-person-falling-burst', text: 'Land softly on jumps — heel-to-toe to protect knees.' },
+          { icon: 'fa-gauge-high', text: 'Go at 85%+ effort — short duration, maximum output.' },
+          { icon: 'fa-repeat', text: 'Repeat the circuit 2× for a 50-minute full-body session.' },
+        ],
+      },
+      7: {
+        calories: '520', rest: '45s',
+        exercises: [
+          { name: 'Warm-Up Cycling',        spec: '10 min easy zone 2',          type: 'cardio',   dur: 600 },
+          { name: 'Sprint Intervals',       spec: '30s max effort × 8 rounds',   type: 'cardio',   dur: 30 },
+          { name: 'Recovery Cycling',       spec: '2 min easy between sprints',  type: 'rest',     dur: 120 },
+          { name: 'Dumbbell Goblet Squat',  spec: '3 × 15 reps off-bike',        type: 'strength', dur: 45 },
+          { name: 'Dumbbell Romanian Deadlift', spec: '3 × 12 reps',             type: 'strength', dur: 45 },
+          { name: 'Back on Bike — Climb',   spec: '10 min high resistance',      type: 'cardio',   dur: 600 },
+          { name: 'Cool-Down Ride',         spec: '5 min easy spin out',         type: 'rest',     dur: 300 },
+        ],
+        tips: [
+          { icon: 'fa-bicycle', text: 'Set bike resistance so sprint intervals feel like 9/10 effort.' },
+          { icon: 'fa-person-walking-luggage', text: 'Take 60s to dismount safely before floor exercises.' },
+          { icon: 'fa-ear-deaf', text: 'Upbeat music or a cycling class soundtrack boosts performance.' },
+          { icon: 'fa-heart', text: 'Cycling is low-impact — great for active recovery days too.' },
+        ],
+      },
+      8: {
+        calories: '150', rest: 'Hold',
+        exercises: [
+          { name: 'Butterfly Stretch',      spec: '3 min, gentle bounces',        type: 'mobility', dur: 180 },
+          { name: 'Seated Spinal Twist',    spec: '90s each side',                type: 'mobility', dur: 90 },
+          { name: 'Supine Figure-4 Stretch',spec: '2 min each side',              type: 'mobility', dur: 120 },
+          { name: 'Dragon Pose',            spec: '3 min each side — deep hip',   type: 'mobility', dur: 180 },
+          { name: 'Sleeping Swan',          spec: '3 min each side',              type: 'mobility', dur: 180 },
+          { name: 'Supported Fish Pose',    spec: '5 minutes — heart opener',     type: 'mobility', dur: 300 },
+          { name: 'Yoga Nidra Savasana',    spec: '10 min body scan meditation',  type: 'rest',     dur: 600 },
+        ],
+        tips: [
+          { icon: 'fa-spa', text: 'Yin works the fascia — hold poses 2–5 minutes for deep release.' },
+          { icon: 'fa-moon', text: 'Best practiced in the evening to prepare for deep sleep.' },
+          { icon: 'fa-volume-xmark', text: 'Silence or ambient sound — no upbeat music in Yin.' },
+          { icon: 'fa-circle-check', text: 'Props (bolsters, blocks) help you relax deeper into poses.' },
+        ],
+      },
+      9: {
+        calories: '580', rest: '120s',
+        exercises: [
+          { name: 'Barbell Back Squat',     spec: '5 sets × 5 reps @ 85% 1RM',  type: 'strength', dur: 90 },
+          { name: 'Romanian Deadlift',      spec: '4 sets × 8 reps @ 70% 1RM',  type: 'strength', dur: 90 },
+          { name: 'Bulgarian Split Squat',  spec: '4 sets × 8 reps each leg',    type: 'strength', dur: 75 },
+          { name: 'Rest',                   spec: '2 minutes full recovery',     type: 'rest',     dur: 120 },
+          { name: 'Leg Press',              spec: '3 sets × 12 reps heavy',      type: 'strength', dur: 60 },
+          { name: 'Seated Calf Raises',     spec: '4 × 20 reps slow tempo',      type: 'strength', dur: 45 },
+          { name: 'Nordic Hamstring Curl',  spec: '3 × 6 reps eccentric',        type: 'strength', dur: 60 },
+        ],
+        tips: [
+          { icon: 'fa-triangle-exclamation', text: 'Always squat with a spotter or in a power rack.' },
+          { icon: 'fa-route', text: 'Drive knees out, chest tall — don\'t let knees cave in.' },
+          { icon: 'fa-battery-full', text: 'Eat a carb-rich meal 90 minutes before leg day.' },
+          { icon: 'fa-ice-cream', text: 'Ice bath or cold shower post-session speeds quad recovery.' },
+        ],
+      },
+    };
+
+    // ============================================================
+    // WORKOUT MODAL LOGIC
+    // ============================================================
+    let currentWorkout = null;
+    let timerInterval = null;
+    let timerSeconds = 0;
+    let isRunning = false;
+    let currentExIndex = 0;
+    let totalElapsedSeconds = 0;
+
+    function openWorkoutModal(workoutId) {
+      const w = workouts.find(x => x.id === workoutId);
+      const d = workoutDetails[workoutId];
+      if (!w || !d) return;
+      currentWorkout = { ...w, ...d };
+
+      // Reset views
+      document.getElementById('workoutDetailsView').style.display = 'block';
+      document.getElementById('activeWorkoutView').classList.remove('shown');
+      document.getElementById('completionView').style.display = 'none';
+
+      // Hero
+      const heroEl = document.getElementById('modalHero');
+      heroEl.style.background = `linear-gradient(135deg, ${w.color}, ${w.color}cc)`;
+      document.getElementById('modalHeroIcon').className = `fa-solid ${w.icon} modal-hero-icon`;
+
+      // Text
+      document.getElementById('modalTitle').textContent = w.name;
+      document.getElementById('modalDuration').textContent = w.duration;
+      document.getElementById('modalLevel').textContent = w.level.charAt(0).toUpperCase() + w.level.slice(1);
+      document.getElementById('modalCategory').textContent = w.category.charAt(0).toUpperCase() + w.category.slice(1);
+      document.getElementById('modalDesc').textContent = w.desc;
+
+      // Stats
+      document.getElementById('modalCalBurn').textContent = d.calories;
+      document.getElementById('modalExCount').textContent = d.exercises.length;
+      const totalSets = d.exercises.filter(e => e.type !== 'rest').length;
+      document.getElementById('modalSets').textContent = totalSets;
+      document.getElementById('modalRest').textContent = d.rest;
+
+      // Exercises list
+      const exListEl = document.getElementById('modalExerciseList');
+      let exNum = 0;
+      exListEl.innerHTML = d.exercises.map((ex, i) => {
+        if (ex.type !== 'rest') exNum++;
+        const typeLabels = { strength: 'Strength', cardio: 'Cardio', rest: 'Rest', core: 'Core', mobility: 'Mobility' };
+        return `
+          <div class="exercise-item">
+            <div class="exercise-num">${ex.type === 'rest' ? '<i class="fa-solid fa-pause" style="font-size:0.7rem;"></i>' : exNum}</div>
+            <div class="exercise-details">
+              <div class="exercise-name">${ex.name}</div>
+              <div class="exercise-spec">${ex.spec}</div>
+            </div>
+            <span class="exercise-type-badge type-${ex.type}">${typeLabels[ex.type] || ex.type}</span>
+          </div>`;
+      }).join('');
+
+      // Tips
+      const tipsEl = document.getElementById('modalTips');
+      tipsEl.innerHTML = d.tips.map(t => `
+        <div class="modal-tip">
+          <i class="fa-solid ${t.icon}"></i>
+          <span>${t.text}</span>
+        </div>`).join('');
+
+      // Show overlay
+      document.getElementById('workoutModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeWorkoutModal() {
+      stopTimer();
+      document.getElementById('workoutModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // ── Start Workout ──
+    document.getElementById('startWorkoutBtn').addEventListener('click', () => {
+      if (!currentWorkout) return;
+      currentExIndex = 0;
+      totalElapsedSeconds = 0;
+      stopTimer();
+
+      document.getElementById('workoutDetailsView').style.display = 'none';
+      document.getElementById('activeWorkoutView').classList.add('shown');
+      document.getElementById('activeWorkoutName').textContent = currentWorkout.name;
+
+      renderActiveQueue();
+      loadExercise(0);
+    });
+
+    document.getElementById('backToDetailBtn').addEventListener('click', () => {
+      stopTimer();
+      document.getElementById('activeWorkoutView').classList.remove('shown');
+      document.getElementById('workoutDetailsView').style.display = 'block';
+    });
+
+    document.getElementById('endWorkoutBtn').addEventListener('click', () => {
+      stopTimer();
+      showCompletion();
+    });
+
+    // ── Timer ──
+    function formatTime(s) {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${m}:${sec.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      document.getElementById('playPauseBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+      document.getElementById('workoutTimerLabel').textContent = 'TIME REMAINING';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          totalElapsedSeconds++;
+          document.getElementById('workoutTimerDisplay').textContent = formatTime(timerSeconds);
+          if (timerSeconds === 0) {
+            clearInterval(timerInterval);
+            isRunning = false;
+            // Auto advance
+            if (currentExIndex < currentWorkout.exercises.length - 1) {
+              setTimeout(() => advanceExercise(1), 800);
+            } else {
+              setTimeout(showCompletion, 800);
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      document.getElementById('playPauseBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+    }
+
+    document.getElementById('playPauseBtn').addEventListener('click', () => {
+      if (isRunning) { stopTimer(); document.getElementById('workoutTimerLabel').textContent = 'PAUSED — TAP TO RESUME'; }
+      else startTimer();
+    });
+
+    document.getElementById('nextExBtn').addEventListener('click', () => advanceExercise(1));
+    document.getElementById('prevExBtn').addEventListener('click', () => advanceExercise(-1));
+
+    function advanceExercise(dir) {
+      const next = currentExIndex + dir;
+      if (next < 0 || next >= currentWorkout.exercises.length) return;
+      stopTimer();
+      loadExercise(next);
+    }
+
+    function loadExercise(index) {
+      if (!currentWorkout) return;
+      currentExIndex = index;
+      const ex = currentWorkout.exercises[index];
+      const total = currentWorkout.exercises.length;
+
+      // Current card
+      const statusLabels = { strength: 'STRENGTH EXERCISE', cardio: 'CARDIO', rest: '⏸ REST', core: 'CORE EXERCISE', mobility: 'MOBILITY / STRETCH' };
+      document.getElementById('currentExStatus').textContent = statusLabels[ex.type] || 'EXERCISE';
+      document.getElementById('currentExName').textContent = ex.name;
+      document.getElementById('currentExSpec').textContent = ex.spec;
+
+      // Timer
+      timerSeconds = ex.dur;
+      const td = document.getElementById('workoutTimerDisplay');
+      td.textContent = formatTime(timerSeconds);
+      td.className = 'workout-timer' + (ex.type === 'rest' ? ' rest-mode' : '');
+      document.getElementById('workoutTimerLabel').textContent = 'TAP PLAY TO START';
+      document.getElementById('playPauseBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+
+      // Progress
+      const pct = Math.round((index / total) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent = `${index + 1} / ${total}`;
+      document.getElementById('activeExLabel').textContent = ex.name;
+
+      // Queue
+      renderActiveQueue();
+    }
+
+    function renderActiveQueue() {
+      const queueEl = document.getElementById('activeQueue');
+      if (!currentWorkout) return;
+      queueEl.innerHTML = currentWorkout.exercises.map((ex, i) => {
+        let cls, dotCls;
+        if (i < currentExIndex)       { cls = 'done';     dotCls = 'done'; }
+        else if (i === currentExIndex) { cls = 'active';   dotCls = 'active'; }
+        else                           { cls = 'upcoming'; dotCls = 'upcoming'; }
+        return `
+          <div class="queue-item ${cls}">
+            <div class="queue-dot ${dotCls}"></div>
+            <span>${ex.name}</span>
+            <span style="margin-left:auto; opacity:0.6; font-size:0.72rem;">${formatTime(ex.dur)}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function showCompletion() {
+      stopTimer();
+      document.getElementById('activeWorkoutView').classList.remove('shown');
+      document.getElementById('workoutDetailsView').style.display = 'none';
+      document.getElementById('completionView').style.display = 'block';
+
+      const w = currentWorkout;
+      const mins = Math.ceil(totalElapsedSeconds / 60) || parseInt(w.duration);
+      document.getElementById('completionMsg').textContent = `You completed ${w.name}. Incredible effort!`;
+      document.getElementById('completionStats').innerHTML = `
+        <div class="modal-stat-card">
+          <div class="modal-stat-val">${mins}m</div>
+          <div class="modal-stat-lbl">Active Time</div>
+        </div>
+        <div class="modal-stat-card">
+          <div class="modal-stat-val">${w.calories}</div>
+          <div class="modal-stat-lbl">Cal Burned</div>
+        </div>
+        <div class="modal-stat-card">
+          <div class="modal-stat-val">${w.exercises.filter(e => e.type !== 'rest').length}</div>
+          <div class="modal-stat-lbl">Exercises Done</div>
+        </div>`;
+    }
+
+    // ── Attach clicks to workout cards ──
+    document.getElementById('workoutGrid').addEventListener('click', e => {
+      const card = e.target.closest('.workout-card');
+      if (!card) return;
+      const cards = [...document.getElementById('workoutGrid').querySelectorAll('.workout-card')];
+      const index = cards.indexOf(card);
+      // Find which workout is at this index in the filtered set
+      const activeFilter = document.querySelector('.filter-tab.active')?.dataset.filter || 'all';
+      const filtered = activeFilter === 'all' ? workouts : workouts.filter(w => w.category === activeFilter);
+      if (filtered[index]) openWorkoutModal(filtered[index].id);
+    });
+
+    // ── Close on overlay click ──
+    document.getElementById('workoutModal').addEventListener('click', e => {
+      if (e.target === document.getElementById('workoutModal')) closeWorkoutModal();
+    });
+    document.getElementById('modalClose').addEventListener('click', closeWorkoutModal);
+
+    // ── Close on Escape ──
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeWorkoutModal();
+    });
+
+    // ============================================================
+    // LOADER
+    // ============================================================
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+      }, 2000);
+    });
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    const navbar = document.getElementById('navbar');
+
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+      document.getElementById('back-top').classList.toggle('visible', window.scrollY > 400);
+    });
+
+    // Hamburger
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      mobileMenu.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('active');
+        mobileMenu.classList.remove('open');
+      });
+    });
+
+    // Back to top
+    document.getElementById('back-top').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ============================================================
+    // SCROLL REVEAL
+    // ============================================================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          // Animate macro bars when section enters view
+          if (entry.target.querySelector && entry.target.querySelector('.macro-bar-fill')) {
+            entry.target.querySelectorAll('.macro-bar-fill').forEach(bar => {
+              bar.style.width = bar.dataset.width;
+            });
+          }
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Macro bar observer (separate for reliability)
+    const macroObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.macro-bar-fill').forEach(bar => {
+            setTimeout(() => { bar.style.width = bar.dataset.width; }, 300);
+          });
+          macroObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.macro-card').forEach(el => macroObserver.observe(el));
+
+    // ============================================================
+    // COUNTER ANIMATION
+    // ============================================================
+    function animateCounter(el, target, duration = 1800) {
+      let start = 0;
+      const step = timestamp => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        el.textContent = Math.floor(ease * target).toLocaleString();
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.count-up').forEach(el => {
+            animateCounter(el, parseInt(el.dataset.target));
+          });
+          counterObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.hero-stats').forEach(el => counterObserver.observe(el));
+
+    // ============================================================
+    // CUSTOM CURSOR (desktop)
+    // ============================================================
+    if (window.matchMedia('(pointer: fine)').matches) {
+      const dot = document.getElementById('cursorDot');
+      const ring = document.getElementById('cursorRing');
+      let mx = 0, my = 0;
+
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        dot.style.left = mx + 'px';
+        dot.style.top = my + 'px';
+        ring.style.left = mx + 'px';
+        ring.style.top = my + 'px';
+      });
+
+      document.querySelectorAll('a, button, .feature-card, .trainer-card, .workout-card').forEach(el => {
+        el.addEventListener('mouseenter', () => ring.classList.add('expanded'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('expanded'));
+      });
+    } else {
+      // Hide cursor elements on touch devices
+      document.getElementById('cursorDot').style.display = 'none';
+      document.getElementById('cursorRing').style.display = 'none';
+    }
+
+    // ============================================================
+    // BMI CALCULATOR
+    // ============================================================
+    function calculateBMI() {
+      const age    = parseFloat(document.getElementById('bmiAge').value);
+      const weight = parseFloat(document.getElementById('bmiWeight').value);
+      const height = parseFloat(document.getElementById('bmiHeight').value) / 100;
+      const goal   = document.getElementById('bmiGoal').value;
+
+      if (!age || !weight || !height || !goal) {
+        alert('Please fill in all fields to get your personalized recommendation.');
+        return;
+      }
+
+      const bmi = (weight / (height * height)).toFixed(1);
+      let category, desc, recommend;
+
+      if (bmi < 18.5) {
+        category = `BMI ${bmi} — Underweight`;
+        desc = 'Your BMI suggests you may be underweight. Focus on building lean mass with balanced nutrition and strength training.';
+        recommend = '→ Recommended: Muscle Mastery Program + Clean Eating Kickstart';
+      } else if (bmi < 25) {
+        category = `BMI ${bmi} — Healthy Weight ✓`;
+        desc = 'Great news — your BMI is in the healthy range! Now let\'s optimize your performance and build your best physique.';
+        recommend = '→ Recommended: Upper Body Sculpt + Mind & Body Reset';
+      } else if (bmi < 30) {
+        category = `BMI ${bmi} — Overweight`;
+        desc = 'You\'re in the overweight range. A combination of cardio, strength training, and nutrition will help you reach your goals.';
+        recommend = '→ Recommended: Fat Burn Elite Program + Clean Eating Kickstart';
+      } else {
+        category = `BMI ${bmi} — Obese Range`;
+        desc = 'Your BMI suggests a higher risk category. Start with low-impact movement and build consistency before increasing intensity.';
+        recommend = '→ Recommended: Sunrise Cardio Burn + Nutrition Coaching with Dr. Raj';
+      }
+
+      const result = document.getElementById('bmiResult');
+      document.getElementById('bmiScore').textContent = category;
+      document.getElementById('bmiDesc').textContent = desc;
+      document.getElementById('bmiRecommend').textContent = recommend;
+      result.classList.add('show');
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // ============================================================
+    // CONTACT FORM
+    // ============================================================
+    function submitForm() {
+      const email = document.getElementById('contactEmail').value;
+      const fname = document.getElementById('firstName').value;
+
+      if (!fname || !email) {
+        alert('Please fill in your name and email address.');
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert('Please enter a valid email address.');
+        return;
+      }
+
+      document.getElementById('contactFormWrap').style.display = 'none';
+      document.getElementById('formSuccess').classList.add('show');
+    }
+
+    // ============================================================
+    // SMOOTH ACTIVE NAV HIGHLIGHT
+    // ============================================================
+    const sections = document.querySelectorAll('section[id]');
+    const navLinkEls = document.querySelectorAll('.nav-links a');
+
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinkEls.forEach(a => {
+            a.style.color = a.getAttribute('href') === `#${id}` ? 'var(--lime)' : '';
+          });
+        }
+      });
+    }, { threshold: 0.4 });
+
+    sections.forEach(s => navObserver.observe(s));
+  </script>
+
+
+  <!-- ============================================================
+       LOGIN MODAL
+  ============================================================ -->
+  <div id="loginModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(13,31,18,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);align-items:center;justify-content:center;">
+    <div style="background:var(--green-800);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:2.5rem;width:min(420px,90vw);position:relative;box-shadow:0 24px 80px rgba(0,0,0,0.5);animation:fadeSlideUp 0.4s ease both;">
+      <button onclick="closeLogin()" style="position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,0.07);border:none;color:var(--bone);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;" onmouseover="this.style.background='rgba(181,242,94,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.07)'"><i class="fa fa-times"></i></button>
+      <div style="text-align:center;margin-bottom:2rem;">
+        <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--bone);margin-bottom:0.3rem;">Welcome Back <span style="color:var(--lime);">✦</span></div>
+        <p style="color:var(--muted-light);font-size:0.88rem;">Sign in to your FitLife account</p>
+      </div>
+      <div id="loginForm">
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:0.8rem;font-weight:600;color:var(--muted-light);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem;">Email</label>
+          <input id="loginEmail" type="email" placeholder="you@email.com" style="width:100%;padding:0.8rem 1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:var(--radius-sm);color:var(--bone);font-family:var(--font-body);font-size:0.92rem;outline:none;transition:border 0.2s;" onfocus="this.style.borderColor='var(--lime)'" onblur="this.style.borderColor='rgba(255,255,255,0.12)'" />
+        </div>
+        <div style="margin-bottom:1.5rem;">
+          <label style="display:block;font-size:0.8rem;font-weight:600;color:var(--muted-light);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem;">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" style="width:100%;padding:0.8rem 1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:var(--radius-sm);color:var(--bone);font-family:var(--font-body);font-size:0.92rem;outline:none;transition:border 0.2s;" onfocus="this.style.borderColor='var(--lime)'" onblur="this.style.borderColor='rgba(255,255,255,0.12)'" />
+        </div>
+        <button onclick="submitLogin()" style="width:100%;padding:0.9rem;background:var(--lime);color:var(--green-900);border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-bottom:1rem;" onmouseover="this.style.boxShadow='var(--shadow-lime)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='none';this.style.transform='none'">Sign In <i class="fa fa-arrow-right" style="margin-left:4px;"></i></button>
+        <p style="text-align:center;font-size:0.82rem;color:var(--muted-light);">Don't have an account? <a href="#" onclick="switchToSignup()" style="color:var(--lime);font-weight:600;text-decoration:none;">Sign up free</a></p>
+      </div>
+      <div id="loginSuccess" style="display:none;text-align:center;padding:1rem 0;">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem;">🎉</div>
+        <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:var(--lime);margin-bottom:0.4rem;">Welcome back!</div>
+        <p style="color:var(--muted-light);font-size:0.9rem;">You're logged in. Let's crush your goals today.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FEEDBACK MODAL
+  ============================================================ -->
+  <div id="feedbackModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(13,31,18,0.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);align-items:center;justify-content:center;">
+    <div style="background:var(--green-800);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:2.5rem;width:min(460px,90vw);position:relative;box-shadow:0 24px 80px rgba(0,0,0,0.5);animation:fadeSlideUp 0.4s ease both;">
+      <button onclick="closeFeedback()" style="position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,0.07);border:none;color:var(--bone);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;" onmouseover="this.style.background='rgba(181,242,94,0.15)'" onmouseout="this.style.background='rgba(255,255,255,0.07)'"><i class="fa fa-times"></i></button>
+      <div style="text-align:center;margin-bottom:2rem;">
+        <div style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:var(--bone);margin-bottom:0.3rem;">Share Your <span style="color:var(--lime);">Feedback</span></div>
+        <p style="color:var(--muted-light);font-size:0.88rem;">Help us make FitLife even better for you</p>
+      </div>
+      <div id="feedbackForm">
+        <!-- Star Rating -->
+        <div style="margin-bottom:1.25rem;">
+          <label style="display:block;font-size:0.8rem;font-weight:600;color:var(--muted-light);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem;">Your Rating</label>
+          <div id="starRating" style="display:flex;gap:0.4rem;">
+            <span class="star" data-val="1" onclick="setRating(1)" style="font-size:1.8rem;cursor:pointer;color:rgba(255,255,255,0.2);transition:color 0.15s,transform 0.15s;" onmouseover="hoverStar(1)" onmouseout="resetStars()">★</span>
+            <span class="star" data-val="2" onclick="setRating(2)" style="font-size:1.8rem;cursor:pointer;color:rgba(255,255,255,0.2);transition:color 0.15s,transform 0.15s;" onmouseover="hoverStar(2)" onmouseout="resetStars()">★</span>
+            <span class="star" data-val="3" onclick="setRating(3)" style="font-size:1.8rem;cursor:pointer;color:rgba(255,255,255,0.2);transition:color 0.15s,transform 0.15s;" onmouseover="hoverStar(3)" onmouseout="resetStars()">★</span>
+            <span class="star" data-val="4" onclick="setRating(4)" style="font-size:1.8rem;cursor:pointer;color:rgba(255,255,255,0.2);transition:color 0.15s,transform 0.15s;" onmouseover="hoverStar(4)" onmouseout="resetStars()">★</span>
+            <span class="star" data-val="5" onclick="setRating(5)" style="font-size:1.8rem;cursor:pointer;color:rgba(255,255,255,0.2);transition:color 0.15s,transform 0.15s;" onmouseover="hoverStar(5)" onmouseout="resetStars()">★</span>
+          </div>
+        </div>
+        <!-- Category -->
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:0.8rem;font-weight:600;color:var(--muted-light);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem;">Category</label>
+          <select id="feedbackCategory" style="width:100%;padding:0.8rem 1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:var(--radius-sm);color:var(--bone);font-family:var(--font-body);font-size:0.92rem;outline:none;cursor:pointer;" onfocus="this.style.borderColor='var(--lime)'" onblur="this.style.borderColor='rgba(255,255,255,0.12)'">
+            <option value="" style="background:var(--green-800);">Select a category…</option>
+            <option value="workouts" style="background:var(--green-800);">Workouts & Programs</option>
+            <option value="nutrition" style="background:var(--green-800);">Nutrition & Meals</option>
+            <option value="trainers" style="background:var(--green-800);">Trainers & Coaching</option>
+            <option value="app" style="background:var(--green-800);">App Experience</option>
+            <option value="other" style="background:var(--green-800);">Other</option>
+          </select>
+        </div>
+        <!-- Message -->
+        <div style="margin-bottom:1.5rem;">
+          <label style="display:block;font-size:0.8rem;font-weight:600;color:var(--muted-light);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.5rem;">Your Message</label>
+          <textarea id="feedbackMessage" rows="4" placeholder="Tell us what you think…" style="width:100%;padding:0.8rem 1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:var(--radius-sm);color:var(--bone);font-family:var(--font-body);font-size:0.92rem;outline:none;resize:vertical;min-height:100px;transition:border 0.2s;" onfocus="this.style.borderColor='var(--lime)'" onblur="this.style.borderColor='rgba(255,255,255,0.12)'"></textarea>
+        </div>
+        <button onclick="submitFeedback()" style="width:100%;padding:0.9rem;background:var(--lime);color:var(--green-900);border:none;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.boxShadow='var(--shadow-lime)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='none';this.style.transform='none'">Submit Feedback <i class="fa fa-paper-plane" style="margin-left:4px;"></i></button>
+      </div>
+      <div id="feedbackSuccess" style="display:none;text-align:center;padding:1rem 0;">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem;">💪</div>
+        <div style="font-family:var(--font-display);font-size:1.3rem;font-weight:800;color:var(--lime);margin-bottom:0.4rem;">Thank You!</div>
+        <p style="color:var(--muted-light);font-size:0.9rem;">Your feedback helps us build a better FitLife experience.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Feedback Button -->
+  <button onclick="openFeedback()" title="Give Feedback" style="position:fixed;bottom:5rem;right:1.5rem;z-index:800;background:var(--green-700);border:1px solid rgba(181,242,94,0.3);color:var(--lime);width:50px;height:50px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,0.3);transition:all 0.2s;" onmouseover="this.style.background='var(--lime)';this.style.color='var(--green-900)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='var(--green-700)';this.style.color='var(--lime)';this.style.transform='scale(1)'"><i class="fa fa-comment-dots"></i></button>
+
+  <script>
+    // ── Login Modal ──
+    let _loginRating = 0;
+
+    function openLogin() {
+      const m = document.getElementById('loginModal');
+      m.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLogin() {
+      document.getElementById('loginModal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+    function submitLogin() {
+      const email = document.getElementById('loginEmail').value;
+      const pass  = document.getElementById('loginPassword').value;
+      if (!email || !pass) { alert('Please enter your email and password.'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Please enter a valid email.'); return; }
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('loginSuccess').style.display = 'block';
+      setTimeout(closeLogin, 2200);
+    }
+    function switchToSignup() {
+      alert('Sign up flow coming soon! For now, use the contact form to get started.');
+    }
+    document.getElementById('loginModal').addEventListener('click', function(e) {
+      if (e.target === this) closeLogin();
+    });
+
+    // ── Feedback Modal ──
+    let _fbRating = 0;
+
+    function openFeedback() {
+      const m = document.getElementById('feedbackModal');
+      m.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeFeedback() {
+      document.getElementById('feedbackModal').style.display = 'none';
+      document.body.style.overflow = '';
+      // reset
+      _fbRating = 0;
+      resetStars();
+      document.getElementById('feedbackForm').style.display = 'block';
+      document.getElementById('feedbackSuccess').style.display = 'none';
+      document.getElementById('feedbackMessage').value = '';
+      document.getElementById('feedbackCategory').value = '';
+    }
+    function setRating(val) {
+      _fbRating = val;
+      document.querySelectorAll('.star').forEach((s,i) => {
+        s.style.color = i < val ? 'var(--lime)' : 'rgba(255,255,255,0.2)';
+        s.style.transform = i < val ? 'scale(1.15)' : 'scale(1)';
+      });
+    }
+    function hoverStar(val) {
+      document.querySelectorAll('.star').forEach((s,i) => {
+        s.style.color = i < val ? 'var(--lime-dark)' : 'rgba(255,255,255,0.2)';
+      });
+    }
+    function resetStars() {
+      document.querySelectorAll('.star').forEach((s,i) => {
+        s.style.color = i < _fbRating ? 'var(--lime)' : 'rgba(255,255,255,0.2)';
+        s.style.transform = i < _fbRating ? 'scale(1.15)' : 'scale(1)';
+      });
+    }
+    function submitFeedback() {
+      const msg = document.getElementById('feedbackMessage').value.trim();
+      const cat = document.getElementById('feedbackCategory').value;
+      if (!_fbRating) { alert('Please select a star rating.'); return; }
+      if (!cat) { alert('Please select a category.'); return; }
+      if (!msg) { alert('Please write a short message.'); return; }
+      document.getElementById('feedbackForm').style.display = 'none';
+      document.getElementById('feedbackSuccess').style.display = 'block';
+      setTimeout(closeFeedback, 2400);
+    }
+    document.getElementById('feedbackModal').addEventListener('click', function(e) {
+      if (e.target === this) closeFeedback();
+    });
+  </script>
+
+
+  <!-- ============================================================
+       LOGIN GATE — shown on page load, hides entire site
+  ============================================================ -->
+  <div id="loginGate" style="position:fixed;inset:0;z-index:99999;background:#0d1f12;display:flex;align-items:center;justify-content:center;overflow:auto;">
+    <!-- blobs -->
+    <div style="position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(47,110,63,0.55),transparent 70%);border-radius:50%;top:-150px;right:-150px;filter:blur(80px);pointer-events:none;"></div>
+    <div style="position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(181,242,94,0.1),transparent 70%);border-radius:50%;bottom:0;left:-80px;filter:blur(80px);pointer-events:none;"></div>
+
+    <div style="position:relative;z-index:2;background:rgba(18,42,24,0.9);border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:3rem 2.5rem;width:min(440px,92vw);box-shadow:0 32px 80px rgba(0,0,0,0.6);">
+      <!-- Logo -->
+      <div style="text-align:center;margin-bottom:2.2rem;">
+        <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:#f5f0e8;letter-spacing:-0.02em;margin-bottom:0.3rem;">Fit<span style="color:#b5f25e;">Life</span></div>
+        <p style="color:#8fa495;font-size:0.9rem;">Sign in to elevate your wellness</p>
+      </div>
+
+      <div id="gateFormWrap">
+        <!-- Email -->
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:0.78rem;font-weight:600;color:#8fa495;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.45rem;">Email</label>
+          <input id="gateEmail" type="email" placeholder="you@email.com"
+            style="width:100%;padding:0.85rem 1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#f5f0e8;font-family:'DM Sans',sans-serif;font-size:0.93rem;outline:none;transition:border 0.2s;"
+            onfocus="this.style.borderColor='#b5f25e'" onblur="this.style.borderColor='rgba(255,255,255,0.12)'" />
+        </div>
+        <!-- Password -->
+        <div style="margin-bottom:0.6rem;">
+          <label style="display:block;font-size:0.78rem;font-weight:600;color:#8fa495;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:0.45rem;">Password</label>
+          <input id="gatePassword" type="password" placeholder="••••••••"
+            style="width:100%;padding:0.85rem 1rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#f5f0e8;font-family:'DM Sans',sans-serif;font-size:0.93rem;outline:none;transition:border 0.2s;"
+            onfocus="this.style.borderColor='#b5f25e'" onblur="this.style.borderColor='rgba(255,255,255,0.12)'"
+            onkeydown="if(event.key==='Enter')doGateLogin()" />
+        </div>
+        <div style="text-align:right;margin-bottom:1.5rem;">
+          <a href="#" style="color:#8fa495;font-size:0.82rem;text-decoration:none;" onmouseover="this.style.color='#b5f25e'" onmouseout="this.style.color='#8fa495'">Forgot password?</a>
+        </div>
+        <!-- Error msg -->
+        <div id="gateError" style="display:none;background:rgba(255,80,80,0.12);border:1px solid rgba(255,80,80,0.3);border-radius:8px;color:#ff8080;font-size:0.85rem;padding:0.65rem 1rem;margin-bottom:1rem;"></div>
+        <!-- Submit -->
+        <button onclick="doGateLogin()"
+          style="width:100%;padding:0.95rem;background:#b5f25e;color:#0d1f12;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.97rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-bottom:1.2rem;"
+          onmouseover="this.style.boxShadow='0 0 32px rgba(181,242,94,0.35)';this.style.transform='translateY(-1px)'"
+          onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+          Sign In &nbsp;<i class="fa fa-arrow-right"></i>
+        </button>
+        <p style="text-align:center;font-size:0.83rem;color:#8fa495;">New here? <a href="#" onclick="alert('Sign up coming soon!');return false;" style="color:#b5f25e;font-weight:600;text-decoration:none;">Create a free account</a></p>
+      </div>
+
+      <!-- Success state -->
+      <div id="gateSuccess" style="display:none;text-align:center;padding:0.5rem 0;">
+        <div style="font-size:2.8rem;margin-bottom:0.8rem;">🎉</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:#b5f25e;margin-bottom:0.4rem;">Welcome!</div>
+        <p style="color:#8fa495;font-size:0.9rem;">Taking you to your dashboard…</p>
+        <div style="margin-top:1.2rem;height:3px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;">
+          <div id="gateProgressBar" style="height:100%;background:#b5f25e;width:0;border-radius:99px;transition:width 1.4s ease;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logout button (shown after login) -->
+  <button id="logoutBtn" onclick="doLogout()" title="Logout"
+    style="display:none;position:fixed;top:1rem;right:1rem;z-index:950;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:#f5f0e8;padding:0.5rem 1.1rem;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;display:none;align-items:center;gap:0.45rem;transition:all 0.2s;"
+    onmouseover="this.style.borderColor='#b5f25e';this.style.color='#b5f25e'"
+    onmouseout="this.style.borderColor='rgba(255,255,255,0.15)';this.style.color='#f5f0e8'">
+    <i class="fa fa-sign-out-alt"></i> Logout
+  </button>
+
+  <script>
+    // ── Gate Logic ──
+    (function() {
+      // Keep gate open until user logs in
+      document.body.style.overflow = 'hidden';
+    })();
+
+    function doGateLogin() {
+      var email = document.getElementById('gateEmail').value.trim();
+      var pass  = document.getElementById('gatePassword').value;
+      var err   = document.getElementById('gateError');
+
+      if (!email || !pass) {
+        err.textContent = 'Please enter your email and password.';
+        err.style.display = 'block'; return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        err.textContent = 'Please enter a valid email address.';
+        err.style.display = 'block'; return;
+      }
+
+      err.style.display = 'none';
+      document.getElementById('gateFormWrap').style.display = 'none';
+      document.getElementById('gateSuccess').style.display  = 'block';
+
+      // animate progress bar
+      setTimeout(function() {
+        document.getElementById('gateProgressBar').style.width = '100%';
+      }, 50);
+
+      // reveal site
+      setTimeout(function() {
+        var gate = document.getElementById('loginGate');
+        gate.style.transition = 'opacity 0.6s ease';
+        gate.style.opacity = '0';
+        document.body.style.overflow = '';
+        setTimeout(function() {
+          gate.style.display = 'none';
+          // show logout button
+          var lb = document.getElementById('logoutBtn');
+          lb.style.display = 'flex';
+        }, 650);
+      }, 1650);
+    }
+
+    function doLogout() {
+      // hide logout btn
+      document.getElementById('logoutBtn').style.display = 'none';
+      // reset gate
+      document.getElementById('gateFormWrap').style.display = 'block';
+      document.getElementById('gateSuccess').style.display  = 'none';
+      document.getElementById('gateEmail').value    = '';
+      document.getElementById('gatePassword').value = '';
+      document.getElementById('gateError').style.display = 'none';
+      document.getElementById('gateProgressBar').style.width = '0';
+      document.getElementById('gateProgressBar').style.transition = 'none';
+      // show gate
+      var gate = document.getElementById('loginGate');
+      gate.style.opacity = '1';
+      gate.style.transition = 'none';
+      gate.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      window.scrollTo(0,0);
+    }
+  </script>
+
+</body>
+</html>
